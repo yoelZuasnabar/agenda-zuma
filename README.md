@@ -1,5 +1,7 @@
 # Agenda ZUMA · ZUMA Ingenieros
 
+**Web:** https://yoelzuasnabar.github.io/agenda-zuma/ · **App Android:** https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk
+
 Agenda diaria instalable (aplicación web) con recordatorios, notificaciones, anotaciones del día, corrector de ortografía y gramática, parte diario en PDF y exportación a calendario (.ics).
 
 ## Publicarla en GitHub Pages (gratis)
@@ -20,3 +22,9 @@ Reemplaza los archivos y cambia el número de `VERSION` en `sw.js`. La app avisa
 ## Datos
 
 Todo se guarda en el teléfono (sin servidores). Usa Ajustes › Descargar respaldo para guardar una copia. La «Revisión avanzada» del corrector envía el texto al servicio LanguageTool solo cuando tocas ese botón.
+
+## App Android (alarmas reales)
+
+Cada cambio en `main` compila la app Android con GitHub Actions (`.github/workflows/android.yml`) y la publica en Releases como `agenda-zuma.apk`. Las alarmas se programan en el teléfono y suenan aunque la app esté cerrada.
+
+La firma usa dos secretos del repositorio (Settings › Secrets and variables › Actions): `ANDROID_KEYSTORE_B64` (el archivo de firma en base64) y `ANDROID_KEYSTORE_PASS` (su contraseña). Guarda ese archivo y la contraseña en un lugar seguro: sin ellos no se pueden publicar actualizaciones de la misma app.

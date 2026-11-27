@@ -1,0 +1,17 @@
+{
+  "appId": "pe.zumaingenieros.agenda",
+  "appName": "Agenda ZUMA",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1b2531"
+  },
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_zuma",
+      "iconColor": "#E3A72F"
+    }
+  }
+}

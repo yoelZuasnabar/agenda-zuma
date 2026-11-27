@@ -1,0 +1,86 @@
+name: App Android (APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Archivos de la app
+        run: |
+          rm -rf www && mkdir www
+          cp index.html manifest.webmanifest jspdf.umd.min.js *.png *.woff2 www/
+
+      - name: Proyecto Android
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#1b2531' --iconBackgroundColorDark '#1b2531' --splashBackgroundColor '#1b2531' --splashBackgroundColorDark '#1b2531'
+          cp -r android-res/* android/app/src/main/res/
+          python3 scripts/patch_android.py
+          npx cap sync android
+
+      - name: Compilar
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Firmar
+        id: firma
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning::Faltan los secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASS: la app se compiló, pero no se firma ni se publica."
+            echo "firmado=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > ks.jks
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" aligned.apk
+          "$BT/apksigner" sign --ks ks.jks --ks-key-alias agenda-zuma --ks-pass env:KS_PASS --key-pass env:KS_PASS --out agenda-zuma.apk aligned.apk
+          "$BT/apksigner" verify --print-certs agenda-zuma.apk | head -2
+          rm -f ks.jks aligned.apk
+          echo "firmado=si" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar en Releases
+        if: steps.firma.outputs.firmado == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" agenda-zuma.apk --clobber
+          else
+            gh release create "v$VER" agenda-zuma.apk --title "Agenda ZUMA $VER" --notes "App Android de Agenda ZUMA (ZUMA Ingenieros) con alarmas reales. Descarga agenda-zuma.apk en tu teléfono e instálala." --latest
+          fi
