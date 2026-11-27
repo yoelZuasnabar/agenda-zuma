@@ -27,4 +27,6 @@ Todo se guarda en el teléfono (sin servidores). Usa Ajustes › Descargar respa
 
 Cada cambio en `main` compila la app Android con GitHub Actions (`.github/workflows/android.yml`) y la publica en Releases como `agenda-zuma.apk`. Las alarmas se programan en el teléfono y suenan aunque la app esté cerrada.
 
+Desde la versión 3.2, la app Android puede guardar las actividades con hora en el calendario del teléfono (Google o Samsung) y mantenerlas al día: si cambias o borras una actividad, también cambia en el calendario. Se activa en Ajustes › Calendario del teléfono. El código nativo está en `android-src/`.
+
 La firma usa dos secretos del repositorio (Settings › Secrets and variables › Actions): `ANDROID_KEYSTORE_B64` (el archivo de firma en base64) y `ANDROID_KEYSTORE_PASS` (su contraseña). Guarda ese archivo y la contraseña en un lugar seguro: sin ellos no se pueden publicar actualizaciones de la misma app.

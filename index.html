@@ -310,6 +310,14 @@ textarea{resize:vertical;min-height:88px}
       <p id="apkTxt"></p>
       <div class="btns" id="apkBtns"></div>
     </div>
+    <div class="card" id="pcCard" hidden>
+      <h2>Calendario del teléfono</h2>
+      <p>Guarda tus actividades con hora en el calendario del celular. Cuando cambias o borras una actividad aquí, también cambia allá. Los eventos van sin aviso propio: la alarma te la da la app.</p>
+      <div class="row"><span>Guardar en el calendario<small id="pcSt"></small></span><input type="checkbox" id="pcOn" class="sw" aria-label="Guardar actividades en el calendario del teléfono"></div>
+      <div class="row" id="pcCalRow"><span>Calendario</span><select id="pcCal" aria-label="Calendario donde se guardan"></select></div>
+      <div class="row" id="pcAllRow"><span>Pendientes sin hora<small>Como eventos de todo el día</small></span><input type="checkbox" id="pcAll" class="sw" aria-label="Incluir pendientes sin hora"></div>
+      <div class="btns" style="margin-top:8px" id="pcBtns"><button type="button" class="ghost sm" id="pcNow">Sincronizar ahora</button><button type="button" class="ghost sm" id="pcDel">Quitar mis eventos del calendario</button></div>
+    </div>
     <div class="card" id="instCard">
       <h2>Instalar la app</h2>
       <p id="instTxt">Instálala en tu pantalla de inicio: se abre a pantalla completa con el ícono de ZUMA y funciona sin internet.</p>
@@ -590,9 +598,9 @@ function qWrite(path,val){const db=S.db;if(!db)return;const en={v:val};pend[path
   const fn=()=>val?ref.set(val):ref.delete();
   Q=Q.then(()=>fn().catch(err=>{if(err&&err.code==='unavailable')return new Promise(r=>setTimeout(r,500+Math.random()*1000)).then(fn);throw err}))
     .catch(dbErr).then(()=>{if(pend[path]===en)delete pend[path]})}
-function put(e){const n=norm(e);if(!n)return;n.updated=Date.now();S.evs[n.id]=n;saveLocal();render();scheduleSoon();qWrite('agenda/'+n.id,clone(n))}
-function putMany(arr){for(const e of arr){const n=norm(e);if(!n)continue;n.updated=Date.now();S.evs[n.id]=n;qWrite('agenda/'+n.id,clone(n))}saveLocal();render();scheduleSoon()}
-function del(id){delete S.evs[id];saveLocal();render();scheduleSoon();qWrite('agenda/'+id,null)}
+function put(e){const n=norm(e);if(!n)return;n.updated=Date.now();S.evs[n.id]=n;saveLocal();render();scheduleSoon();calSoon();qWrite('agenda/'+n.id,clone(n))}
+function putMany(arr){for(const e of arr){const n=norm(e);if(!n)continue;n.updated=Date.now();S.evs[n.id]=n;qWrite('agenda/'+n.id,clone(n))}saveLocal();render();scheduleSoon();calSoon()}
+function del(id){delete S.evs[id];saveLocal();render();scheduleSoon();calSoon();qWrite('agenda/'+id,null)}
 function putNote(ds,text){if(!text.trim()){delete S.notes[ds];saveNotesLocal();qWrite('notas/'+ds,null);return}const n={date:ds,text,updated:Date.now()};S.notes[ds]=n;saveNotesLocal();qWrite('notas/'+ds,clone(n))}
 
 /* ================= GOOGLE CALENDAR ================= */
@@ -670,7 +678,8 @@ function itemHTML(e,ds,nm,isT,conf){
   if(e.proj)meta.push(`<span>${esc(e.proj)}</span>`);
   if(e.rep!=='none')meta.push(`<span>${repLabel(e.rep)}</span>`);
   if(!task&&e.rem>=0)meta.push(`<span class="bl">${IC.bell}${remShort(e.rem)}</span>`);
-  if(!task&&(e.gcal||!(done||late)))meta.push(e.gcal?`<span class="lkd">${IC.calok}En tu calendario</span>`:`<a class="gc" href="${esc(gcalUrl(e,ds))}" target="_blank" rel="noopener" data-gc="${esc(e.id)}">${IC.cal}Al calendario</a>`);
+  if(!task&&NATIVE&&CS.on){if(CS.items[e.id+'|'+ds])meta.push(`<span class="lkd">${IC.calok}En el calendario</span>`)}
+  else if(!task&&(e.gcal||!(done||late)))meta.push(e.gcal?`<span class="lkd">${IC.calok}En tu calendario</span>`:`<a class="gc" href="${esc(gcalUrl(e,ds))}" target="_blank" rel="noopener" data-gc="${esc(e.id)}">${IC.cal}Al calendario</a>`);
   return`<article class="it${task?' task':''}${done?' done':''}${late?' late':''}">${task?'':`<div class="tm">${e.start}${e.end?`<small>${e.end}</small>`:''}</div>`}<button type="button" class="bd" data-open="${esc(e.id)}"><span class="tt">${esc(e.title)}</span>${e.notes?`<span class="ds">${esc(e.notes)}</span>`:''}</button><button type="button" class="ck" data-ck="${esc(e.id)}" aria-pressed="${done}" aria-label="${done?'Marcar como pendiente':'Marcar como hecha'}: ${esc(e.title)}">${IC.check}</button><div class="meta">${meta.join('')}</div></article>`}
 function nextHTML(ds,timed,isT,nm){
   if(!isT){if(!timed.length)return'';const f=timed[0];return`<div class="nx"><span class="k">${esc(dayLabel(ds))}</span><h2>${timed.length} ${timed.length===1?'actividad':'actividades'} con hora</h2><p>La primera a las ${f.start}: ${esc(f.title)}</p></div>`}
@@ -710,7 +719,7 @@ function renderMonth(){
     const{all}=dayItems(x),k=all.filter(e=>isDone(e,x)).length;if(inM){tot+=all.length;dn+=k}
     cells+=`<button type="button" class="mc${inM?'':' out'}${x===t?' td':''}${x===S.day?' sel':''}" data-go="${x}" aria-label="${esc(cap(fLong.format(xd)))}: ${all.length} actividades"><b>${xd.getDate()}</b>${all.length?`<span class="n${k===all.length?' full':''}">${all.length}</span>`:'<span></span>'}${S.notes[x]||fcount(x)?'<i class="nd"></i>':'<i></i>'}</button>`}
   $('#vMonth').innerHTML=`<div class="wkh"><button type="button" class="wnb" data-mo="-1" aria-label="Mes anterior">${IC.left}</button><div><h2>${esc(cap(fMY.format(f1)))}</h2><p>${tot?tot+' actividades · '+Math.round(dn/tot*100)+'% hechas':'Sin actividades este mes'}</p></div><button type="button" class="wnb" data-mo="1" aria-label="Mes siguiente">${IC.right}</button></div><div class="mg">${'LMMJVSD'.split('').map(c=>`<span class="wd2">${c}</span>`).join('')}${cells}</div><p class="small">El número indica las actividades del día (en verde si están todas hechas). El punto naranja indica que hay anotaciones.</p>`}
-const VER='3.1',VER_FULL='3.1.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
+const VER='3.2',VER_FULL='3.2.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
 function renderNote(){$('#syncNote').textContent=(NATIVE?'Agenda ZUMA para Android · versión '+VER_FULL:'Agenda ZUMA · versión '+VER)+' · ZUMA Ingenieros'}
 function ntState(){if(NATIVE){const g=S.nperm==='granted';$('#ntSt').textContent=g?(S.exact==='denied'?'Activadas · alarmas exactas desactivadas':'Activadas · '+(S.nsched||0)+' avisos programados'):'Sin activar';$('#ntBtn').hidden=g;return}let s;if(!('Notification' in window))s='No disponibles en este navegador';else if(Notification.permission==='granted'&&S.cfg.sys)s='Activadas';else if(Notification.permission==='denied')s='Bloqueadas: actívalas en los ajustes del teléfono';else s='Sin activar';$('#ntSt').textContent=s;$('#ntBtn').hidden=Notification&&Notification.permission==='granted'&&S.cfg.sys}
 function setRemSel(sel,v){if(![...sel.options].some(o=>+o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=remLabel(v);sel.append(o)}sel.value=String(v)}
@@ -719,7 +728,7 @@ function renderSet(){
   const timed=past?[]:dayItems(ds).timed.filter(e=>!isDone(e,ds)&&!(isT&&endMin(e)<=nm)),un=timed.filter(e=>!e.gcal);
   $('#pendCal').innerHTML=!timed.length?`<p class="pc">No quedan actividades con hora por enviar para ${esc(lab)}.</p>`:un.length?`<p class="pc"><b>${un.length} de ${timed.length}</b> actividades de ${esc(lab)} aún no están en tu calendario.</p><div class="btns"><a class="btn" href="${esc(gcalUrl(un[0],ds))}" target="_blank" rel="noopener" data-gc="${esc(un[0].id)}">${IC.cal}Enviar «${esc(un[0].title.length>28?un[0].title.slice(0,27)+'…':un[0].title)}»</a></div>`:`<p class="pc ok">Todas las actividades con hora de ${esc(lab)} ya están en tu calendario.</p>`;
   $('#cSound').checked=!!S.cfg.sound;$('#cFix').checked=!!S.cfg.autofix;setRemSel($('#cRem'),S.cfg.rem);ntState();renderNote();updInst();
-  renderApkCard();
+  renderApkCard();renderCalCard();
   const nd=(S.cfg.dict||[]).length;$('#dictSt').textContent=nd?nd+(nd===1?' palabra que el corrector no marcará':' palabras que el corrector no marcará'):'Nombres y términos que el corrector no debe marcar';
   const lb=S.cfg.lastBk;$('#bkSt').textContent=lb?'Hace '+(Math.floor((Date.now()-lb)/864e5)||0)+' días · '+new Date(lb).toLocaleDateString('es-PE'):'Todavía no guardaste ninguno';
   $('#stSt').textContent=S.persist?'Protegido: el teléfono no lo borra para liberar espacio':'Se protege al instalar la app'}
@@ -1207,7 +1216,7 @@ async function nativeInit(){document.documentElement.classList.add('native');
   const A=PL('App');
   if(A){A.addListener('backButton',()=>{if(!$('#alarm').hidden){nextAlarm();return}const open=$$('.ov:not([hidden])');if(open.length){closeOv(open[open.length-1]);return}
       if(S.view!=='day'){S.view='day';render();return}if(S.day!==todayS()){S.day=todayS();render();return}A.minimizeApp().catch(()=>{})});
-    A.addListener('resume',()=>{tick();scheduleSoon()});A.addListener('pause',()=>{flushNote()})}
+    A.addListener('resume',()=>{tick();scheduleSoon();calSoon()});A.addListener('pause',()=>{flushNote()})}
   const LN=PL('LocalNotifications');if(!LN)return;
   try{await LN.createChannel({id:'avisos',name:'Avisos de actividades',description:'Recordatorios antes de cada actividad',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#E3A72F'})}catch(e){}
   try{await LN.registerActionTypes({types:[{id:'AVISO',actions:[{id:'done',title:'Hecha'},{id:'snooze',title:'Posponer 10 min'}]}]})}catch(e){}
@@ -1217,7 +1226,7 @@ async function nativeInit(){document.documentElement.classList.add('native');
   if(p.display!=='granted'&&!S.cfg.nAsked){S.cfg.nAsked=true;saveCfg();try{p=await LN.requestPermissions()}catch(e){}}
   S.nperm=p.display;S.cfg.sys=p.display==='granted';saveCfg();
   try{const x=await LN.checkExactNotificationSetting();S.exact=(x&&(x.exact_alarm||x.exactAlarm))||'granted'}catch(e){S.exact='granted'}
-  scheduleNative();
+  scheduleNative();calInit();
   const t=todayS();if(S.cfg.updChk!==t){S.cfg.updChk=t;saveCfg();setTimeout(()=>checkApkUpdate(false),4000)}}
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 async function checkApkUpdate(manual){try{const r=await fetch('https://api.github.com/repos/yoelZuasnabar/agenda-zuma/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;
@@ -1234,6 +1243,60 @@ function renderApkCard(){const tx=$('#apkTxt'),bt=$('#apkBtns');
   tx.textContent='Descarga la versión Android: las alarmas suenan aunque la app esté cerrada y sin internet. Para pasar tus datos usa Descargar respaldo aquí y Restaurar en la app.';
   bt.innerHTML=`<a class="btn sm" href="${esc(APK_URL)}" rel="noopener">Descargar app Android (APK)</a>`}
 
+
+/* ================= CALENDARIO DEL TELÉFONO (Android) ================= */
+const LSK='zuma-agenda-cal';
+const CS=Object.assign({on:false,calId:null,calName:'',allDay:false,items:{},last:0},jget(LSK,{}));
+const saveCS=()=>ls.set(LSK,JSON.stringify(CS));
+const ZC=()=>PL('ZumaCalendar');
+let calBusy=false,calAgain=false,calT=null;
+function calSoon(){if(!NATIVE||!CS.on)return;clearTimeout(calT);calT=setTimeout(calSync,2500)}
+function calDesc(e){return[e.notes,e.sub.length?'Pasos:\n'+e.sub.map(x=>'- '+x.t).join('\n'):'',e.proj?'Empresa o proyecto: '+e.proj:'','Agenda ZUMA'].filter(Boolean).join('\n')}
+function calWant(){const t=todayS(),from=addD(t,-30),out={};
+  for(let i=-30;i<=120;i++){const ds=addD(t,i),{timed,tasks}=dayItems(ds);
+    for(const e of timed){const st=occStart(e,ds);out[e.id+'|'+ds]={title:e.title,start:st,end:st+(endMin(e)-toMin(e.start))*60000,allDay:false,location:e.place||'',description:calDesc(e)}}
+    if(CS.allDay)for(const e of tasks){const a=ds.split('-').map(Number),st=Date.UTC(a[0],a[1]-1,a[2]);out[e.id+'|'+ds]={title:e.title,start:st,end:st+864e5,allDay:true,location:e.place||'',description:calDesc(e)}}}
+  return{from,out}}
+async function calApply(ops){const Z=ZC(),res=[];for(let i=0;i<ops.length;i+=80){const chunk=ops.slice(i,i+80),r=await Z.apply({calendarId:CS.calId||-1,ops:chunk.map(o=>{const c=Object.assign({},o);delete c._h;return c})});res.push(...((r&&r.results)||[]))}return res}
+async function calSync(){const Z=ZC();if(!Z||!CS.on||!CS.calId)return;if(calBusy){calAgain=true;return}calBusy=true;
+  try{const p=await Z.checkPermissions();if(p.calendar!=='granted'){S.calErr='Sin permiso de calendario';return}
+    const{from,out}=calWant(),ops=[];
+    for(const k in out){const h=hash(JSON.stringify(out[k])),cur=CS.items[k];if(!cur)ops.push(Object.assign({op:'insert',key:k,_h:h},out[k]));else if(cur.h!==h)ops.push(Object.assign({op:'update',key:k,id:cur.id,_h:h},out[k]))}
+    for(const k in CS.items){if(!out[k]&&k.split('|')[1]>=from)ops.push({op:'delete',key:k,id:CS.items[k].id})}
+    if(ops.length){const by={};for(const o of ops)by[o.key]=o;
+      for(const x of await calApply(ops)){const o=by[x.key];if(!o||!x.ok)continue;if(o.op==='delete')delete CS.items[o.key];else if(x.id>0)CS.items[o.key]={id:x.id,h:o._h}}}
+    CS.last=Date.now();saveCS();S.calErr='';if(S.view==='day')renderDay()}
+  catch(e){S.calErr='No se pudo sincronizar: '+String((e&&e.message)||e).slice(0,90)}
+  finally{calBusy=false;if(S.view==='set')renderCalCard();if(calAgain){calAgain=false;calSoon()}}}
+async function calRemoveAll(){const ops=Object.keys(CS.items).map(k=>({op:'delete',key:k,id:CS.items[k].id}));if(!ops.length)return 0;
+  const by={};for(const o of ops)by[o.key]=o;let n=0;for(const x of await calApply(ops))if(x.ok&&by[x.key]){delete CS.items[x.key];n++}saveCS();return n}
+async function calLoadList(){const Z=ZC();try{const r=await Z.listCalendars();S.cals=(r&&r.calendars)||[]}catch(e){S.cals=[]}return S.cals}
+const calLabel=c=>c.name+(c.account&&c.account!==c.name?' · '+c.account:'');
+async function calEnable(){const Z=ZC();if(!Z){toast('Actualiza la app para usar esta función');return false}
+  let p={calendar:'prompt'};try{p=await Z.checkPermissions();if(p.calendar!=='granted')p=await Z.requestPermissions()}catch(e){}
+  if(p.calendar!=='granted'){toast('Sin permiso de calendario. Actívalo en Ajustes del teléfono › Aplicaciones › Agenda ZUMA › Permisos.');return false}
+  const cals=await calLoadList();
+  if(!CS.calId||!cals.some(c=>c.id===CS.calId)){const g=cals.find(c=>c.primary&&/google/i.test(c.accountType||''))||cals.find(c=>/google/i.test(c.accountType||''))||cals.find(c=>c.primary)||cals[0];
+    if(g){CS.calId=g.id;CS.calName=calLabel(g)}else{try{const r=await Z.createLocalCalendar({name:'Agenda ZUMA'});CS.calId=r.id;CS.calName='Agenda ZUMA (en el teléfono)';await calLoadList()}catch(e){toast('No se pudo crear el calendario');return false}}}
+  CS.on=true;saveCS();renderCalCard();toast('Guardando tus actividades en el calendario…');await calSync();
+  toast(S.calErr?S.calErr:'Listo: tus actividades están en «'+CS.calName+'»');return true}
+async function calInit(){if(!ZC())return;if(CS.on){await calLoadList();calSync()}}
+function renderCalCard(){const card=$('#pcCard');card.hidden=!NATIVE;if(!NATIVE)return;
+  if(!ZC()){$('#pcSt').textContent='Disponible desde la versión 3.2 de la app';$('#pcOn').disabled=true;$('#pcCalRow').hidden=$('#pcAllRow').hidden=$('#pcBtns').hidden=true;return}
+  const n=Object.keys(CS.items).length;
+  $('#pcOn').checked=CS.on;$('#pcAll').checked=!!CS.allDay;
+  $('#pcSt').textContent=S.calErr?S.calErr:CS.on?(n+(n===1?' evento':' eventos')+' en «'+(CS.calName||'tu calendario')+'»'+(CS.last?' · '+new Date(CS.last).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}):'')):'Desactivado';
+  $('#pcCalRow').hidden=$('#pcAllRow').hidden=!CS.on;$('#pcNow').hidden=!CS.on;$('#pcDel').hidden=!n;
+  const sel=$('#pcCal'),cals=S.cals||[];sel.innerHTML=cals.map(c=>`<option value="${c.id}">${esc(calLabel(c))}</option>`).join('')+'<option value="new">Crear calendario «Agenda ZUMA» en el teléfono</option>';
+  if(CS.calId)sel.value=String(CS.calId)}
+$('#pcOn').addEventListener('change',async e=>{if(e.target.checked){const ok=await calEnable();if(!ok){e.target.checked=false;CS.on=false;saveCS()}}else{CS.on=false;saveCS();toast('Ya no se guardarán actividades nuevas en el calendario')}renderCalCard();if(S.view==='day')renderDay()});
+$('#pcAll').addEventListener('change',e=>{CS.allDay=e.target.checked;saveCS();calSync()});
+$('#pcCal').addEventListener('change',async e=>{const v=e.target.value,Z=ZC();toast('Cambiando de calendario…');await calRemoveAll();
+  if(v==='new'){try{const r=await Z.createLocalCalendar({name:'Agenda ZUMA'});CS.calId=r.id;CS.calName='Agenda ZUMA (en el teléfono)'}catch(x){toast('No se pudo crear el calendario');return}await calLoadList()}
+  else{const c=(S.cals||[]).find(c=>String(c.id)===v);if(!c)return;CS.calId=c.id;CS.calName=calLabel(c)}
+  saveCS();await calSync();renderCalCard();toast('Ahora se guardan en «'+CS.calName+'»')});
+$('#pcNow').onclick=async()=>{await calSync();toast(S.calErr||'Calendario actualizado')};
+$('#pcDel').onclick=async()=>{const was=CS.on;CS.on=false;saveCS();const n=await calRemoveAll();renderCalCard();if(S.view==='day')renderDay();toast('Se quitaron '+n+' eventos del calendario'+(was?' y se desactivó la sincronización':''))};
 /* ================= APP INSTALABLE ================= */
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let instEv=null;

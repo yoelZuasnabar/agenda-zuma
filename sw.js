@@ -1,5 +1,5 @@
 /* Agenda ZUMA — service worker: funciona sin internet, se actualiza solo y maneja los botones de las notificaciones. */
-const VERSION = 'agenda-zuma-3.1.0';
+const VERSION = 'agenda-zuma-3.2.0';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './jspdf.umd.min.js',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
