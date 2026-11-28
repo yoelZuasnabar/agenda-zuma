@@ -1,5 +1,5 @@
-"""Ajusta el proyecto Android generado por Capacitor: versión, permisos (alarmas exactas, vibración, calendario)
-y el conector nativo del calendario."""
+"""Ajusta el proyecto Android generado por Capacitor: versión, permisos (alarmas exactas, vibración, calendario),
+el conector nativo del calendario y el de la huella (androidx.biometric)."""
 import glob, json, os, re, shutil
 
 ver = json.load(open('package.json'))['version']
@@ -9,6 +9,10 @@ g = 'android/app/build.gradle'
 s = open(g).read()
 s = re.sub(r'versionCode \d+', f'versionCode {code}', s, count=1)
 s = re.sub(r'versionName "[^"]*"', f'versionName "{ver}"', s, count=1)
+if 'androidx.biometric:biometric' not in s:
+    s, n = re.subn(r'\ndependencies \{\n', '\ndependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n', s, count=1)
+    if n != 1:
+        raise SystemExit('No encontré el bloque dependencies de app/build.gradle')
 open(g, 'w').write(s)
 
 m = 'android/app/src/main/AndroidManifest.xml'

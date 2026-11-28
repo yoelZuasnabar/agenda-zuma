@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda ZUMA</title>
-<meta name="description" content="Agenda diaria de ZUMA Ingenieros: actividades, recordatorios, anotaciones con corrector y parte diario en PDF.">
+<meta name="description" content="Agenda diaria de ZUMA Ingenieros: actividades, recordatorios, anotaciones con corrector, fotos de obra y parte diario en PDF; con contraseña y sincronizada entre tu celular y tu tablet.">
 <meta name="theme-color" content="#1b2531">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agenda ZUMA"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{var l=JSON.parse(localStorage.getItem('zuma-agenda-lock')||'null');if(l&&l.pin)document.documentElement.classList.add('locked')}catch(e){}</script>
 <style>
 @font-face{font-family:'Sora';font-weight:500;font-display:swap;src:url(sora-500.woff2) format('woff2')}
 @font-face{font-family:'Sora';font-weight:600;font-display:swap;src:url(sora-600.woff2) format('woff2')}
@@ -249,13 +250,47 @@ textarea{resize:vertical;min-height:88px}
 .native .bx{display:none}
 @media(max-width:460px){.bx{display:none}}
 @media(max-width:380px){.it{grid-template-columns:54px minmax(0,1fr) 44px;column-gap:10px}.tm{font-size:17px}.br{grid-template-columns:86px minmax(0,1fr) 56px}}
+button.chip{border:0;cursor:pointer}
+.chip.err::before{background:#ff6b5b}.chip.pend::before{background:#7aaae0;animation:blink 1s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.25}}
+html.locked body>*:not(#lock):not(#acct){visibility:hidden}
+.lock{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#24344a 0%,#1b2531 45%,#0f1720 100%);color:#eef3f8;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));overflow:auto;visibility:visible}
+.lkin{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:360px}
+.lock .iso{width:54px;height:54px}
+.lock h2{font:600 22px Sora,sans-serif;margin:14px 0 6px}
+.lock p{margin:0;color:#aebccb;font-size:15px;min-height:23px}
+.lock p.bad{color:#ffb4a8}
+.dots{display:flex;gap:16px;margin:22px 0 30px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #ffffff8c;transition:background .12s,border-color .12s}
+.dots i.f{background:#E3A72F;border-color:#E3A72F}
+.dots.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+.lkp{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center}
+.lkp button{width:76px;height:76px;border-radius:50%;border:0;background:#ffffff12;color:#fff;font:500 28px 'IBM Plex Mono',monospace;display:grid;place-items:center;cursor:pointer;transition:background .1s}
+.lkp button:active{background:#ffffff38}
+.lkp button.nb{background:none;color:#cfd9e4}.lkp button.nb:active{background:#ffffff1a}
+.lkp svg{width:28px;height:28px}.lkp button[data-lk=bio] svg{width:32px;height:32px;color:#E3A72F}
+.lkx{border:0;background:none;color:#E3A72F;font:600 15px Sora,sans-serif;margin-top:26px;padding:10px 14px;cursor:pointer}
+@media(max-height:620px){.lkp{grid-template-columns:repeat(3,62px);gap:10px 22px}.lkp button{width:62px;height:62px;font-size:24px}.dots{margin:14px 0 18px}.lock .iso{width:40px;height:40px}.lock h2{margin-top:8px}}
+#acct{z-index:95}
+.lead{margin:0 0 14px;font-size:15px;color:var(--mute);line-height:1.5}.lead b{color:var(--ink)}
+.dlgb{display:grid;gap:8px}.w{width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:16px 0}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.acct{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--soft);margin:0 0 12px}
+.acct .av{width:44px;height:44px;border-radius:50%;background:var(--btn);color:#fff;display:grid;place-items:center;font:600 18px Sora,sans-serif;flex:none}
+.acct b{display:block;font-size:15px;overflow-wrap:anywhere;color:var(--ink)}.acct small{display:block;color:var(--mute);font-size:13px}
+.msg{border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;background:var(--soft);color:var(--ink)}
+.msg.bad{background:color-mix(in srgb,var(--sig) 13%,transparent);color:var(--sig)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.btn.danger{background:#c0392b}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><svg class="iso" viewBox="0 0 200 200" aria-hidden="true"><polygon points="66,30 176,30 176,64 24,64" fill="#fff"/><polygon points="110.7,70 162.7,70 89.3,130 37.3,130" fill="#E3A72F"/><polygon points="24,136 176,136 134,170 24,170" fill="#fff"/></svg><span><b>ZUMA</b> Ingenieros<span class="bx"> · Agenda</span></span><span id="sync" class="chip">Guardado aquí</span><button class="hb" id="sBtn" type="button" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div>
+    <div class="brand"><svg class="iso" viewBox="0 0 200 200" aria-hidden="true"><polygon points="66,30 176,30 176,64 24,64" fill="#fff"/><polygon points="110.7,70 162.7,70 89.3,130 37.3,130" fill="#E3A72F"/><polygon points="24,136 176,136 134,170 24,170" fill="#fff"/></svg><span><b>ZUMA</b> Ingenieros<span class="bx"> · Agenda</span></span><button type="button" id="sync" class="chip" aria-label="Cuenta y sincronización">Solo en este equipo</button><button class="hb" id="sBtn" type="button" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div>
     <div class="dayhead">
       <button class="nb" id="prev" type="button" aria-label="Día anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="dh"><h1 id="dTitle">Agenda</h1><p id="dSub"></p></div>
@@ -305,6 +340,8 @@ textarea{resize:vertical;min-height:88px}
   <section id="vMonth" hidden></section>
 
   <section id="vSet" hidden>
+    <div class="card" id="nubeCard"></div>
+    <div class="card" id="segCard"></div>
     <div class="card" id="apkCard">
       <h2>App Android con alarmas reales</h2>
       <p id="apkTxt"></p>
@@ -351,7 +388,7 @@ textarea{resize:vertical;min-height:88px}
     </div>
     <div class="card">
       <h2>Tus datos</h2>
-      <p>Todo se guarda en este teléfono, sin cuentas ni servidores. Descarga un respaldo de vez en cuando para no perder nada si cambias de celular.</p>
+      <p>Todo se guarda en este equipo y, si iniciaste sesión, también en tu cuenta. El respaldo es una copia extra en un archivo, por si acaso.</p>
       <div class="row"><span>Último respaldo<small id="bkSt"></small></span><button type="button" class="ghost sm" id="bkOut">Descargar respaldo</button></div>
       <div class="row"><span>Almacenamiento<small id="stSt"></small></span><label class="ghost sm file">Restaurar<input type="file" id="bkIn" accept=".json,application/json"></label></div>
       <div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="cpDay">Compartir resumen del día</button><button type="button" class="ghost sm" id="pdfDay2">Parte diario en PDF</button></div>
@@ -414,6 +451,8 @@ textarea{resize:vertical;min-height:88px}
   </div>
 </div>
 
+<div id="acct" class="ov" hidden><div id="acctBox" class="pane" role="dialog" aria-modal="true"></div></div>
+
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alTitle">
   <div class="al">
     <div class="alh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="alWhen"></span></div>
@@ -424,6 +463,7 @@ textarea{resize:vertical;min-height:88px}
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="lock" class="lock" hidden role="dialog" aria-modal="true" aria-label="Agenda bloqueada"></div>
 
 <script>
 {
@@ -567,6 +607,70 @@ const saveLocal=()=>ls.set(LS,JSON.stringify({evs:S.evs}));
 const saveNotesLocal=()=>ls.set(LSN,JSON.stringify(S.notes));
 const saveCfg=()=>ls.set(LSC,JSON.stringify(S.cfg));
 
+/* ================= CONTRASEÑA Y HUELLA ================= */
+const LKK='zuma-agenda-lock';
+const LK=Object.assign({pin:null,bio:null,after:60},jget(LKK,{}));
+const saveLK=()=>ls.set(LKK,JSON.stringify(LK));
+const b64e=u=>btoa(String.fromCharCode(...u)),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ISO='<svg class="iso" viewBox="0 0 200 200" aria-hidden="true"><polygon points="66,30 176,30 176,64 24,64" fill="#fff"/><polygon points="110.7,70 162.7,70 89.3,130 37.3,130" fill="#E3A72F"/><polygon points="24,136 176,136 134,170 24,170" fill="#fff"/></svg>';
+const I_FP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+const I_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></svg>';
+function exento(){Lock.exento=Date.now()+300000}
+const Lock={abierto:false,buf:'',fallos:0,hasta:0,oculto:0,exento:0,esperas:[],bioBusy:false,
+  esperar(){return this.abierto?new Promise(r=>this.esperas.push(r)):Promise.resolve()},
+  async hash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(salt),iterations:150000,hash:'SHA-256'},k,256);return b64e(new Uint8Array(bits))},
+  async fijar(pin){const salt=b64e(crypto.getRandomValues(new Uint8Array(16)));LK.pin={salt,hash:await this.hash(pin,salt),len:pin.length};saveLK()},
+  async verificar(pin){return(await this.hash(pin,LK.pin.salt))===LK.pin.hash},
+  mostrar(){if(!LK.pin||this.abierto)return;this.abierto=true;this.buf='';
+    const ac=$('#acct');if(ac&&!ac.hidden)closeOv(ac);
+    document.documentElement.classList.add('locked');const el=$('#lock');el.hidden=false;
+    try{if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()}catch(e){}
+    this.pintar('Ingresa tu contraseña');if(LK.bio)setTimeout(()=>this.huella(),350)},
+  pintar(msg,bad){const n=LK.pin.len;
+    $('#lock').innerHTML=`<div class="lkin">${ISO}<h2>Agenda ZUMA</h2><p id="lkmsg" class="${bad?'bad':''}">${esc(msg)}</p>
+      <div class="dots" id="lkdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<this.buf.length?'f':''}"></i>`).join('')}</div>
+      <div class="lkp">${'123456789'.split('').map(k=>`<button type="button" data-lk="${k}">${k}</button>`).join('')}${LK.bio?`<button type="button" class="nb" data-lk="bio" aria-label="Abrir con huella">${I_FP}</button>`:'<span></span>'}<button type="button" data-lk="0">0</button><button type="button" class="nb" data-lk="del" aria-label="Borrar">${I_DEL}</button></div>
+      <button type="button" class="lkx" data-lk="olvide">¿Olvidaste tu contraseña?</button></div>`},
+  puntos(){$$('#lkdots i').forEach((d,i)=>d.classList.toggle('f',i<this.buf.length))},
+  async tecla(k){if(!this.abierto)return;
+    if(Date.now()<this.hasta){$('#lkmsg').textContent='Espera '+Math.ceil((this.hasta-Date.now())/1000)+' s';return}
+    if(k==='del'){this.buf=this.buf.slice(0,-1);this.puntos();return}
+    if(this.buf.length>=LK.pin.len)return;this.buf+=k;this.puntos();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+    if(this.buf.length===LK.pin.len){const ok=await this.verificar(this.buf);
+      if(ok){this.abrir();return}
+      this.fallos++;this.buf='';if(this.fallos>=5){this.hasta=Date.now()+30000;this.fallos=0}
+      this.pintar(Date.now()<this.hasta?'Demasiados intentos. Espera 30 segundos.':'Contraseña incorrecta',true);$('#lkdots').classList.add('shake');try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}},
+  abrir(){this.abierto=false;this.fallos=0;this.buf='';const el=$('#lock');el.hidden=true;el.innerHTML='';document.documentElement.classList.remove('locked');
+    const w=this.esperas;this.esperas=[];w.forEach(r=>r());try{tick()}catch(e){}},
+  async huella(){if(!LK.bio||this.bioBusy||!this.abierto)return;this.bioBusy=true;
+    try{if(await bioVer())this.abrir()}
+    catch(e){const m=$('#lkmsg');if(m&&e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')m.textContent='No se pudo usar la huella. Usa tu contraseña.'}
+    finally{this.bioBusy=false}}};
+let BIO=null;
+async function bioDisp(){if(BIO!=null)return BIO;let ok=false;
+  try{if(NATIVE){const B=PL('ZumaBio');if(B){const r=await B.available();ok=!!(r&&r.available)}}
+    else ok=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}
+  BIO=ok;return ok}
+async function bioReg(){exento();
+  if(NATIVE){const r=await PL('ZumaBio').verify({title:'Agenda ZUMA',subtitle:'Pon tu huella para activarla',cancel:'Cancelar'});
+    if(!r||!r.ok)throw Object.assign(new Error((r&&r.message)||'Se canceló'),{name:'NotAllowedError'});LK.bio={nat:1};saveLK();return}
+  const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Agenda ZUMA',id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'agenda-zuma',displayName:'Agenda ZUMA'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+  LK.bio={id:b64e(new Uint8Array(cred.rawId))};saveLK()}
+async function bioVer(){if(LK.bio&&LK.bio.nat){const B=PL('ZumaBio');if(!B)return false;const r=await B.verify({title:'Agenda ZUMA',subtitle:'Desbloquea tu agenda',cancel:'Usar contraseña'});return!!(r&&r.ok)}
+  const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:b64d(LK.bio.id)}],userVerification:'required',timeout:60000,rpId:location.hostname}});return!!a}
+function lkPausa(){if(!LK.pin||Lock.abierto||Lock.oculto)return;Lock.oculto=Date.now();if(!(+LK.after)&&Date.now()>Lock.exento)Lock.mostrar()}
+function lkVuelve(){const t=Lock.oculto;Lock.oculto=0;if(!LK.pin||Lock.abierto||!t)return;if(t<Lock.exento){Lock.exento=0;return}if(Date.now()-t>=(+LK.after||0)*1000)Lock.mostrar()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lkPausa();else lkVuelve()});
+document.addEventListener('click',ev=>{if(ev.target.closest('label.file,input[type=file],a[target="_blank"],[data-mic],[data-gc]'))exento()},true);
+document.addEventListener('keydown',ev=>{if(!Lock.abierto||ev.target.closest&&ev.target.closest('#acct'))return;ev.stopImmediatePropagation();
+  if(/^\d$/.test(ev.key)){ev.preventDefault();Lock.tecla(ev.key)}else if(ev.key==='Backspace'){ev.preventDefault();Lock.tecla('del')}},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk;
+  if(k==='bio')Lock.huella();else if(k==='olvide')olvidePin();else Lock.tecla(k)});
+if(LK.pin)Lock.mostrar();
+
 function occurs(e,ds){
   if(ds<e.date||(e.until&&ds>e.until)||e.skip[ds])return false;
   const d=pd(ds),o=pd(e.date);
@@ -587,21 +691,261 @@ function overdue(){const t=todayS(),lim=addD(t,-60);return Object.values(S.evs).
 function nextOcc(e,from){for(let i=0;i<400;i++){const x=addD(from,i);if(occurs(e,x))return x}return null}
 
 /* ================= NUBE ================= */
-const pend={};let Q=Promise.resolve();
-function setSync(t,c){const el=$('#sync');el.textContent=t;el.className='chip'+(c?' '+c:'')}
-function dbErr(err){const c=err&&err.code;
-  if(c==='quota_exceeded')toast('Se llenó el espacio de la agenda. Borra actividades antiguas.');
-  else if(['revoked','not_granted','capability_disabled','capability_removed'].includes(c)){S.db=null;setSync('Solo en este equipo','warn')}
-  else if(c==='invalid_argument')toast('Un cambio no se pudo subir; queda guardado en este equipo.');
-  else setSync('Cambios por subir','warn')}
-function qWrite(path,val){const db=S.db;if(!db)return;const en={v:val};pend[path]=en;const ref=db.doc(path);
-  const fn=()=>val?ref.set(val):ref.delete();
-  Q=Q.then(()=>fn().catch(err=>{if(err&&err.code==='unavailable')return new Promise(r=>setTimeout(r,500+Math.random()*1000)).then(fn);throw err}))
-    .catch(dbErr).then(()=>{if(pend[path]===en)delete pend[path]})}
+/* Sincronización con la cuenta del usuario (Firebase, el mismo proyecto de Gastos ZUMA).
+   users/{uid}/agenda/{id} · notas/{fecha} · agfotos/{id} (datos de la foto) · agimg/{id} (imagen) · agmeta/config.
+   Cada documento lleva upd (hora del servidor); lo borrado queda como {del:true} para que se borre en todos los equipos. */
+const FB_CFG={apiKey:'AIzaSyAGZfRAW-xzQpwzeuZy3NUjrFsNVhvelZY',authDomain:'gastos-zuma.firebaseapp.com',projectId:'gastos-zuma',storageBucket:'gastos-zuma.firebasestorage.app',messagingSenderId:'882198723737',appId:'1:882198723737:web:fdec3d8cac6f66c5f98c08'};
+const LSY='zuma-agenda-nube';
+let SY=Object.assign({uid:null,email:'',last:{},subido:false,ultima:0},jget(LSY,{}));if(!SY.last||typeof SY.last!=='object')SY.last={};
+const saveSY=()=>ls.set(LSY,JSON.stringify(SY));
+const libs={};
+function cargar(src){if(!libs[src])libs[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete libs[src];rej(new Error('No se pudo cargar la conexión. Revisa tu internet.'))};document.head.appendChild(s)});return libs[src]}
+const idOk=id=>!!id&&id!=='.'&&id!=='..'&&!/^__.*__$/.test(id)&&!id.includes('/');
+function updMs(u){if(!u)return 0;if(typeof u==='number')return u;if(u.toMillis)return u.toMillis();if(u.seconds!=null)return u.seconds*1000+Math.round((u.nanoseconds||0)/1e6);return 0}
+function errNube(e){const c=(e&&e.code)||'';return({
+  'auth/invalid-credential':'Correo o contraseña incorrectos.'+(NATIVE?' Si en Gastos ZUMA entras con Google, toca «Olvidé mi contraseña» para crear una.':' Si en Gastos ZUMA entras con Google, usa «Continuar con Google».'),
+  'auth/invalid-login-credentials':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.',
+  'auth/user-not-found':'No existe una cuenta con ese correo. Toca «Crear cuenta».','auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca «Entrar».',
+  'auth/weak-password':'La contraseña de la cuenta debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/missing-password':'Escribe la contraseña.',
+  'auth/missing-email':'Escribe tu correo.','auth/popup-blocked':'El teléfono bloqueó la ventana de Google. Usa correo y contraseña.','auth/popup-closed-by-user':'Se cerró la ventana de Google antes de terminar.',
+  'auth/cancelled-popup-request':'Se canceló la ventana de Google.','auth/network-request-failed':'Sin conexión a internet.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
+  'auth/unauthorized-domain':'Este sitio no está autorizado en Firebase (Authentication › Dominios autorizados).','auth/operation-not-allowed':'Ese método para entrar no está activado en Firebase.',
+  'auth/requires-recent-login':'Vuelve a iniciar sesión.','auth/user-mismatch':'Esa no es la cuenta con la que entraste.','auth/user-disabled':'Esta cuenta está desactivada.',
+  'permission-denied':'Firebase rechazó el acceso: revisa las reglas de Firestore.','unavailable':'Sin conexión: se sincroniza al volver internet.','resource-exhausted':'Se alcanzó el límite gratuito de hoy en Firebase; se sigue guardando en este equipo.'
+}[c])||String((e&&e.message)||e||'Error').slice(0,160)}
+async function firebaseDriver(cfg){
+  await cargar('firebase-zuma.js');const Z=window.FBZ;if(!Z)throw new Error('No se pudo cargar la conexión.');
+  const app=Z.initializeApp(cfg,'agenda');const auth=Z.getAuth(app);
+  try{await Z.setPersistence(auth,Z.indexedDBLocalPersistence)}catch(e){try{await Z.setPersistence(auth,Z.browserLocalPersistence)}catch(x){}}
+  let fdb;try{fdb=Z.initializeFirestore(app,{localCache:Z.persistentLocalCache({tabManager:Z.persistentMultipleTabManager()})})}catch(e){fdb=Z.getFirestore(app)}
+  let uid=null;const ref=(col,id)=>Z.doc(fdb,'users',uid,col,id);
+  return{
+    onAuth(cb){return Z.onAuthStateChanged(auth,u=>{uid=u?u.uid:null;cb(u?{uid:u.uid,email:u.email||'',provs:(u.providerData||[]).map(p=>p.providerId)}:null)})},
+    signInEmail:(e,p)=>Z.signInWithEmailAndPassword(auth,e,p),
+    signUpEmail:(e,p)=>Z.createUserWithEmailAndPassword(auth,e,p),
+    signInGoogle:()=>Z.signInWithPopup(auth,new Z.GoogleAuthProvider()),
+    signOut:()=>Z.signOut(auth),
+    resetPass:e=>Z.sendPasswordResetEmail(auth,e),
+    reauth:async pass=>{const u=auth.currentUser;if(!u)throw new Error('Sin sesión');if(pass!=null)return Z.reauthenticateWithCredential(u,Z.EmailAuthProvider.credential(u.email,pass));return Z.reauthenticateWithPopup(u,new Z.GoogleAuthProvider())},
+    set:(col,id,data)=>Z.setDoc(ref(col,id),Object.assign({},data,{upd:Z.serverTimestamp()})),
+    del:(col,id)=>Z.deleteDoc(ref(col,id)),
+    async setMany(col,items){for(let i=0;i<items.length;i+=300){const b=Z.writeBatch(fdb);items.slice(i,i+300).forEach(it=>b.set(ref(col,it.id),Object.assign({},it.data,{upd:Z.serverTimestamp()})));await b.commit()}},
+    async get(col,id){const s=await Z.getDoc(ref(col,id));return s.exists()?s.data():null},
+    listen(col,since,cb,err){const q=Z.query(Z.collection(fdb,'users',uid,col),Z.where('upd','>',Z.Timestamp.fromMillis(Math.max(0,since))));
+      return Z.onSnapshot(q,{includeMetadataChanges:true},snap=>cb(snap.docChanges().map(c=>({type:c.type,id:c.doc.id,data:c.doc.data({serverTimestamps:'estimate'}),pending:c.doc.metadata.hasPendingWrites})),{fromCache:snap.metadata.fromCache,pending:snap.metadata.hasPendingWrites}),err)}}}
+const Nube={driver:null,user:null,estado:'off',err:'',pend:0,snapPend:false,subs:[],iniciando:false,listo:null,subiendo:false,otraVez:false,cfgT:null,
+  activo(){return!!(this.driver&&this.user&&SY.subido)},
+  init(){if(this.listo)return this.listo;this.iniciando=true;chip();
+    this.listo=(async()=>{try{this.driver=window.__NUBE_DRIVER__?await window.__NUBE_DRIVER__():await firebaseDriver(FB_CFG);
+        await new Promise(res=>{let first=true;this.driver.onAuth(u=>{this.alCambiar(u);if(first){first=false;res()}})})}
+      catch(e){this.listo=null;this.driver=null;this.iniciando=false;this.estado='error';this.err=errNube(e);chip();nubeUI()}})();
+    return this.listo},
+  async alCambiar(u){this.parar();this.user=u;this.iniciando=false;
+    if(!u){this.estado='off';chip();nubeUI();return}
+    if(SY.uid!==u.uid){SY={uid:u.uid,email:u.email||'',last:{},subido:false,ultima:0};saveSY()}else if(u.email&&SY.email!==u.email){SY.email=u.email;saveSY()}
+    this.estado='ok';chip();nubeUI();
+    if(!SY.subido){try{await this.primeraSubida()}catch(e){this.fallo(e)}}
+    if(this.user!==u||!SY.subido){chip();nubeUI();return}
+    this.escuchar();this.subirFotosPend();chip();nubeUI()},
+  async primeraSubida(){
+    await Lock.esperar();await sinHoja('#authmsg');if(!this.user)return;
+    const nE=Object.keys(S.evs).length,nN=Object.keys(S.notes).length,nF=Object.keys(S.fmeta).length,pl=(n,a,b)=>n+' '+(n===1?a:b);
+    let op='subir';
+    if(nE+nN+nF){
+      op=await elegir('Sincronizar esta agenda',`Este equipo tiene <b>${pl(nE,'actividad','actividades')}</b>, ${pl(nN,'anotación','anotaciones')} y ${pl(nF,'foto','fotos')}. ¿Las uno con tu cuenta para verlas también en tu celular y tu tablet?`,[['subir','Sí, unir con mi cuenta','btn'],['nube','No, dejar solo lo de mi cuenta','ghost']]);
+      if(op==='nube'){const ok=await elegir('¿Quitar lo de este equipo?',`Se quitarán de este equipo ${pl(nE,'actividad','actividades')}, ${pl(nN,'anotación','anotaciones')} y ${pl(nF,'foto','fotos')}, y quedará solo lo que está en tu cuenta. Si no estás seguro, primero descarga un respaldo.`,[['si','Sí, quitar de este equipo','btn danger'],['no','Volver','ghost']]);if(ok!=='si')op=null}}
+    if(!op||!this.user)return;
+    const d=this.driver;
+    if(op==='nube'){S.evs={};S.notes={};saveLocal();saveNotesLocal();for(const id of Object.keys(S.fmeta))await fotoDel(id).catch(()=>{});S.fmeta={};fotoV++;$('#dayNote').dataset.ds='';render();renderFotos(true);scheduleSoon();calSoon()}
+    else{let r=null,leido=false;try{r=await d.get('agmeta','config');leido=true}catch(e){}
+      if(r&&Array.isArray(r.dict)){S.cfg.dict=[...new Set([...(S.cfg.dict||[]),...r.dict.map(String)])].slice(0,500);refreshDict();saveCfg()}
+      this.pend++;chip();
+      try{await d.setMany('agenda',Object.values(S.evs).filter(e=>idOk(e.id)).map(e=>({id:e.id,data:clone(e)})));
+        await d.setMany('notas',Object.values(S.notes).map(n=>({id:n.date,data:clone(n)})));
+        if(leido)await d.set('agmeta','config',this.cfgData())}
+      finally{this.pend=Math.max(0,this.pend-1)}}
+    SY.subido=true;SY.ultima=Date.now();saveSY();
+    if(op==='subir'&&nE+nN+nF)toast('Listo: tu agenda quedó unida a tu cuenta')},
+  escuchar(){for(const col of['agmeta','agenda','notas','agfotos']){const since=Math.max(0,(SY.last[col]||0)-60000);
+    try{this.subs.push(this.driver.listen(col,since,(ch,meta)=>this.aplicar(col,ch,meta),e=>this.fallo(e)))}catch(e){this.fallo(e)}}},
+  parar(){this.subs.forEach(u=>{try{u()}catch(e){}});this.subs=[]},
+  aplicar(col,changes,meta){let cE=false,cN=false,cD=false;const fp=[];
+    for(const c of changes){if(c.type==='removed'||c.pending)continue;const d=c.data||{},t=updMs(d.upd);if(t>(SY.last[col]||0))SY.last[col]=t;
+      if(col==='agmeta'){if(c.id!=='config')continue;
+        if(Array.isArray(d.dict)){const nd=d.dict.map(String).slice(0,500);if(JSON.stringify(nd)!==JSON.stringify(S.cfg.dict||[])){S.cfg.dict=nd;cD=true}}
+        const rm=Math.round(+d.rem);if(Number.isFinite(rm)&&rm>=-1&&rm<=20160&&rm!==S.cfg.rem){S.cfg.rem=rm;cD=true}continue}
+      if(col==='agenda'){if(d.del){if(S.evs[c.id]){delete S.evs[c.id];cE=true}continue}
+        const n=norm(Object.assign({},d,{id:c.id}));if(!n)continue;const cur=S.evs[c.id];if(!cur||JSON.stringify(cur)!==JSON.stringify(n)){S.evs[c.id]=n;cE=true}continue}
+      if(col==='notas'){if(!DS.test(c.id))continue;if(d.del){if(S.notes[c.id]){delete S.notes[c.id];cN=true}continue}
+        const n=normNote(Object.assign({},d,{date:c.id}));if(!n)continue;const cur=S.notes[c.id];if(!cur||cur.text!==n.text){S.notes[c.id]=n;cN=true}continue}
+      if(col==='agfotos')fp.push(this.fotoRemota(c.id,d).catch(()=>{}))}
+    this.snapPend=!!meta.pending;if(!meta.fromCache){if(this.estado==='error')this.estado='ok';if(!meta.pending&&!this.pend)SY.ultima=Date.now()}saveSY();
+    if(cD){saveCfg();refreshDict();ckRefresh();if(S.menu&&S.menu.type==='dict')renderMenu()}
+    if(cE){saveLocal();scheduleSoon();calSoon()}if(cN)saveNotesLocal();
+    if(cE||cN||cD)render();
+    if(fp.length)Promise.all(fp).then(()=>{fotoV++;renderFotos(true);renderHead();if(S.view==='week')renderWeek();else if(S.view==='month')renderMonth()});
+    chip();if(S.view==='set')nubeUI()},
+  w(col,id,data){if(!this.activo())return Promise.resolve();this.pend++;chip();
+    return Promise.resolve().then(()=>this.driver.set(col,id,data)).finally(()=>{this.pend=Math.max(0,this.pend-1);if(!this.pend&&this.estado!=='error'){SY.ultima=Date.now();saveSY()}chip()})},
+  put(col,id,data){if(!idOk(id))return;this.w(col,id,data).catch(e=>this.fallo(e))},
+  cfgData(){return{dict:(S.cfg.dict||[]).map(String).slice(0,500),rem:S.cfg.rem}},
+  cfg(){if(!this.activo())return;clearTimeout(this.cfgT);this.cfgT=setTimeout(()=>this.put('agmeta','config',this.cfgData()),600)},
+  fotoMeta(r){return{id:r.id,date:r.date,time:r.time,cap:r.cap||'',ev:r.ev||'',w:r.w||0,h:r.h||0,created:r.created||0}},
+  fotoCambio(r){if(this.activo()&&r)this.put('agfotos',r.id,this.fotoMeta(r))},
+  fotoBorrada(id){if(!this.activo())return;this.put('agfotos',id,{id,del:true});Promise.resolve().then(()=>this.driver.del('agimg',id)).catch(()=>{})},
+  async subirFotosPend(){if(!this.activo())return;if(this.subiendo){this.otraVez=true;return}this.subiendo=true;this.otraVez=false;let k=0,tot=0;
+    try{const all=(await fotosAll().catch(()=>[]))||[],pend=all.filter(r=>r&&r.blob&&!r.nube);tot=pend.length;
+      for(const r0 of pend){if(!this.activo())break;k++;if(tot>1)toast('Subiendo fotos a tu cuenta: '+k+' de '+tot,null,null,60000);
+        let b=await compress(r0.blob,1280,.72).catch(()=>null);if(b&&b.blob.size>640000)b=await compress(r0.blob,1000,.6).catch(()=>null);if(!b||b.blob.size>760000)continue;
+        const data=await blobDataURL(b.blob);
+        try{await this.w('agimg',r0.id,{data});const r=await fotoGet(r0.id).catch(()=>null);
+          if(!r){this.driver.del('agimg',r0.id).catch(()=>{});continue}
+          await this.w('agfotos',r.id,this.fotoMeta(r));await idbMod(r.id,v=>{v.nube=1})}
+        catch(e){this.fallo(e);break}}
+      if(tot>1&&k===tot)toast('Listo: '+tot+' fotos subidas a tu cuenta')}
+    finally{this.subiendo=false;if(this.otraVez)setTimeout(()=>this.subirFotosPend(),400)}},
+  async fotoRemota(id,d){
+    if(d.del){delete S.fmeta[id];await fotoDel(id).catch(()=>{});const u=turl.get(id);if(u){URL.revokeObjectURL(u);turl.delete(id)}return}
+    if(!/^[A-Za-z0-9_-]{1,60}$/.test(id)||!DS.test(d.date||'')||!TM.test(d.time||''))return;
+    let r=await fotoGet(id).catch(()=>null);const nuevo=!r,cap=String(d.cap||'').slice(0,200),ev=String(d.ev||'').slice(0,80);
+    if(r&&r.date===d.date&&r.time===d.time&&(r.cap||'')===cap&&(r.ev||'')===ev){if(!S.fmeta[id])S.fmeta[id]={id,date:r.date,time:r.time,cap,ev,created:r.created||0};return}
+    if(!r)r={id,created:+d.created||Date.now()};
+    Object.assign(r,{date:d.date,time:d.time,cap,ev,w:+d.w||r.w||0,h:+d.h||r.h||0});
+    if(nuevo||!r.blob)r.nube=1;
+    await fotoPut(r);S.fmeta[id]={id,date:r.date,time:r.time,cap:r.cap,ev:r.ev,created:r.created}},
+  fallo(e){if(e&&e.code==='unavailable'){chip();return}this.estado='error';this.err=errNube(e);chip();nubeUI()},
+  ahora(){if(!this.activo())return;this.parar();this.estado='ok';this.escuchar();this.subirFotosPend();toast('Sincronizando…')},
+  async salir(){const ok=await elegir('Cerrar sesión','Este equipo dejará de sincronizarse. Tus datos quedan en tu cuenta y también en este equipo.',[['si','Cerrar sesión','btn'],['no','Cancelar','ghost']]);if(ok!=='si')return;
+    try{await this.driver.signOut()}catch(e){}SY.subido=false;saveSY();toast('Sesión cerrada')}};
+const imgTry={};
+const idbMod=(id,fn)=>idbReq('readwrite',st=>{const g=st.get(id);g.onsuccess=()=>{const v=g.result;if(v&&fn(v)!==false)st.put(v)}});
+async function fotoBlob(id){const r=await fotoGet(id).catch(()=>null);if(!r||r.blob||!Nube.activo())return r;
+  if(Date.now()-(imgTry[id]||0)<15000)return r;imgTry[id]=Date.now();
+  try{const d=await Nube.driver.get('agimg',id);if(d&&typeof d.data==='string'&&/^data:image\//.test(d.data)){const blob=dataBlob(d.data);await idbMod(id,v=>{v.blob=blob;v.nube=1});return await fotoGet(id).catch(()=>null)}}catch(e){}
+  return r}
+function qWrite(path,val){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);if(!Nube.activo())return;
+  Nube.put(col,id,val?val:(col==='notas'?{date:id,del:true}:{id,del:true}))}
 function put(e){const n=norm(e);if(!n)return;n.updated=Date.now();S.evs[n.id]=n;saveLocal();render();scheduleSoon();calSoon();qWrite('agenda/'+n.id,clone(n))}
 function putMany(arr){for(const e of arr){const n=norm(e);if(!n)continue;n.updated=Date.now();S.evs[n.id]=n;qWrite('agenda/'+n.id,clone(n))}saveLocal();render();scheduleSoon();calSoon()}
 function del(id){delete S.evs[id];saveLocal();render();scheduleSoon();calSoon();qWrite('agenda/'+id,null)}
 function putNote(ds,text){if(!text.trim()){delete S.notes[ds];saveNotesLocal();qWrite('notas/'+ds,null);return}const n={date:ds,text,updated:Date.now()};S.notes[ds]=n;saveNotesLocal();qWrite('notas/'+ds,clone(n))}
+
+/* ---- Indicador y hojas de cuenta ---- */
+function estadoTxt(){if(!Nube.user)return Nube.iniciando?'Conectando…':'Sin iniciar sesión';if(!SY.subido)return'Falta unir esta agenda con tu cuenta';
+  if(Nube.estado==='error')return Nube.err||'Error al sincronizar';
+  if(!navigator.onLine)return Nube.pend||Nube.snapPend?'Sin internet: los cambios se suben al volver la conexión':'Sin internet: funciona igual';
+  if(Nube.pend||Nube.snapPend)return'Subiendo cambios…';
+  if(!SY.ultima)return'Sincronizado';const d=new Date(SY.ultima);return'Sincronizado · '+(ymd(d)===todayS()?'hoy '+pad(d.getHours())+':'+pad(d.getMinutes()):dayLabel(ymd(d),true))}
+function chip(){const el=$('#sync');if(!el)return;let t,c='';
+  if(Nube.user&&SY.subido){if(Nube.estado==='error'){t='Revisar sincronización';c='err'}else if(!navigator.onLine){t='Sin internet';c='warn'}else if(Nube.pend||Nube.snapPend){t='Subiendo…';c='pend'}else{t='Sincronizado';c='ok'}}
+  else if(Nube.user){t='Falta sincronizar';c='warn'}
+  else if(Nube.iniciando){t='Conectando…'}
+  else if(Nube.estado==='error'){t='Sin conexión';c='warn'}
+  else if(!navigator.onLine){t='Sin internet';c='warn'}
+  else t='Solo en este equipo';
+  if(el.textContent!==t)el.textContent=t;el.className='chip'+(c?' '+c:'');el.title=estadoTxt()}
+const X_BTN='<button type="button" class="x" data-close aria-label="Cerrar">×</button>';
+const GLOGO='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.6H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14c-.2-.7-.4-1.3-.4-2s.1-1.4.4-2V7.2H2.2a11 11 0 0 0 0 9.6L5.8 14z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.2L5.8 10C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
+let elRes=null;
+function hoja(html,dlg){if(!dlg&&elRes){const r=elRes;elRes=null;r(null)}$('#acctBox').innerHTML=html;const ov=$('#acct');ov.hidden=false;return ov}
+function elegir(titulo,texto,ops){return new Promise(res=>{if(elRes){const r=elRes;elRes=null;r(null)}elRes=res;
+  hoja(`<header><h2>${titulo}</h2>${X_BTN}</header><p class="lead">${texto}</p><div class="dlgb">${ops.map(o=>`<button type="button" class="${o[2]||'ghost'} w" data-el="${o[0]}">${o[1]}</button>`).join('')}</div>`,true)})}
+function sinHoja(sel){return new Promise(r=>{let n=0;const t=setInterval(()=>{if(!$(sel)||$('#acct').hidden||++n>150){clearInterval(t);r()}},200)})}
+const msgAuth=(t,k)=>{const m=$('#authmsg');if(m)m.innerHTML=`<div class="msg${k==null?' bad':k?' '+k:''}">${t}</div>`};
+function hojaConectando(){hoja(`<header><div><p class="k">Sincronización</p><h2>Conectando…</h2></div>${X_BTN}</header><p class="lead">Un momento, preparando la conexión con tu cuenta.</p>`)}
+async function openCuenta(){
+  if(!Nube.driver){hojaConectando();await Nube.init();if($('#acct').hidden||elRes)return;
+    if(!Nube.driver){hoja(`<header><div><p class="k">Sincronización</p><h2>No se pudo conectar</h2></div>${X_BTN}</header><div class="msg bad">${esc(Nube.err||'Revisa tu internet.')}</div><button type="button" class="btn w" data-nb="cuenta">Intentar otra vez</button>`);return}}
+  if(elRes)return;
+  if(!Nube.user){hojaLogin();return}
+  hojaCuentaOk()}
+function hojaLogin(){hoja(`<header><div><p class="k">Sincronización</p><h2>Inicia sesión</h2></div>${X_BTN}</header>
+  <p class="lead">Entra con el mismo correo en tu celular y en tu tablet: tus actividades, anotaciones y fotos aparecen solas en todos. Puedes usar la misma cuenta de Gastos ZUMA.</p><div id="authmsg"></div>
+  <label>Correo<input id="aem" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(SY.email||'')}"></label>
+  <label>Contraseña de la cuenta<input id="apw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" enterkeyhint="go"></label>
+  <div class="g2"><button type="button" class="ghost" data-au="crear">Crear cuenta</button><button type="button" class="btn" data-au="entrar">Entrar</button></div>
+  <button type="button" class="lk" data-au="reset">Olvidé mi contraseña</button>
+  ${NATIVE?'<p class="note" style="margin:6px 0 0">Si en Gastos ZUMA entras con Google, escribe ese mismo correo y toca «Olvidé mi contraseña»: te llega un enlace para crear una contraseña y luego entras aquí con ella.</p>':`<div class="or">o</div><button type="button" class="ghost w" data-au="google">${GLOGO}Continuar con Google</button>`}`)}
+function hojaCuentaOk(){const u=Nube.user;
+  hoja(`<header><div><p class="k">Sincronización</p><h2>Tu cuenta</h2></div>${X_BTN}</header>
+  <div class="acct"><span class="av">${esc((u.email||'?')[0].toUpperCase())}</span><span><b>${esc(u.email||'')}</b><small id="acSt">${esc(estadoTxt())}</small></span></div>
+  ${SY.subido?'<p class="lead">Entra con este mismo correo en tu otro celular o en tu tablet (Ajustes › Tu agenda en todos tus equipos): tus actividades, anotaciones, fotos y tu diccionario aparecen solos en todos.</p><div class="g2"><button type="button" class="ghost" data-nb="ahora">Sincronizar ahora</button><button type="button" class="ghost" data-nb="salir">Cerrar sesión</button></div>'
+    :'<div class="msg">Esta agenda todavía no está unida a tu cuenta.</div><button type="button" class="btn w" data-nb="decidir">Sincronizar esta agenda</button><button type="button" class="lk" data-nb="salir">Cerrar sesión</button>'}`)}
+async function authAccion(fn){const em=(($('#aem')||{}).value||'').trim(),pw=($('#apw')||{}).value||'';
+  if(fn!=='google'&&!em){msgAuth('Escribe tu correo.');return}
+  if((fn==='entrar'||fn==='crear')&&!pw){msgAuth('Escribe la contraseña de tu cuenta.');return}
+  try{msgAuth('Conectando…','');
+    if(fn==='entrar')await Nube.driver.signInEmail(em,pw);
+    else if(fn==='crear')await Nube.driver.signUpEmail(em,pw);
+    else if(fn==='google'){exento();await Nube.driver.signInGoogle()}
+    else if(fn==='reset'){await Nube.driver.resetPass(em);msgAuth('Te enviamos un correo a '+esc(em)+' para crear una contraseña nueva. Revisa también la carpeta de spam.','ok');return}
+    if(em){SY.email=em;saveSY()}closeOv($('#acct'));toast('Sesión iniciada · sincronizando…')}
+  catch(e){msgAuth(esc(errNube(e)))}}
+function nubeUI(){if(S.view==='set'){renderNubeCard();renderSegCard()}const s=$('#acSt');if(s&&!$('#acct').hidden)s.textContent=estadoTxt()}
+function setCard(id,h){const c=$('#'+id);if(c&&c._h!==h){c._h=h;c.innerHTML=h}}
+function renderNubeCard(){const u=Nube.user;
+  if(!u){setCard('nubeCard',`<h2>Tu agenda en todos tus equipos</h2><p>Inicia sesión con tu correo y tus actividades, anotaciones y fotos se guardan en tu cuenta: las ves en tu celular y en tu tablet, y no se pierden si cambias de teléfono.</p>${Nube.estado==='error'&&Nube.err?`<div class="msg bad">${esc(Nube.err)}</div>`:''}<div class="btns"><button type="button" class="btn sm" data-nb="cuenta">${Nube.iniciando?'Conectando…':'Iniciar sesión'}</button></div>`);return}
+  setCard('nubeCard',`<h2>Tu agenda en todos tus equipos</h2><div class="acct"><span class="av">${esc((u.email||'?')[0].toUpperCase())}</span><span><b>${esc(u.email||'')}</b><small>${esc(estadoTxt())}</small></span></div>
+  <p>${SY.subido?'Todo lo que anotas aquí se guarda en tu cuenta y aparece en tus otros equipos con este mismo correo.':'Falta unir esta agenda con tu cuenta para que se sincronice.'}</p>
+  <div class="btns">${SY.subido?'<button type="button" class="ghost sm" data-nb="ahora">Sincronizar ahora</button>':'<button type="button" class="btn sm" data-nb="decidir">Sincronizar esta agenda</button>'}<button type="button" class="ghost sm" data-nb="salir">Cerrar sesión</button></div>`)}
+
+/* ---- Seguridad: tarjeta de Ajustes, crear y recuperar la contraseña ---- */
+function renderSegCard(){const on=!!LK.pin,bio=on&&BIO;
+  if(on&&BIO==null)bioDisp().then(()=>{if(S.view==='set')renderSegCard()});
+  setCard('segCard',`<h2>Contraseña de la agenda</h2><p>${on?'La agenda pide tu contraseña'+(LK.bio?' o tu huella':'')+' al abrirse en este equipo.':'Protege tu agenda con una contraseña de 4 a 6 números. También puedes abrirla con tu huella.'}</p>
+  <div class="row"><span>Pedir contraseña<small>${on?'Activada · '+LK.pin.len+' dígitos':'Desactivada'}</small></span><input type="checkbox" class="sw" id="lkOn"${on?' checked':''} aria-label="Pedir contraseña al abrir la agenda"></div>
+  ${on?'<div class="row"><span>Cambiar contraseña</span><button type="button" class="ghost sm" data-nb="pin">Cambiar</button></div>':''}
+  ${bio?`<div class="row"><span>Abrir con huella<small>${LK.bio?'Activada':'Usa la huella o el rostro del teléfono'}</small></span><input type="checkbox" class="sw" id="bioOn"${LK.bio?' checked':''} aria-label="Abrir con huella"></div>`:''}
+  ${on?`<div class="row"><span>Bloquear al salir<small>Al volver a la agenda</small></span><select id="lkAfter" aria-label="Bloquear al salir de la agenda">${[[0,'De inmediato'],[60,'Tras 1 minuto'],[300,'Tras 5 minutos'],[900,'Tras 15 minutos']].map(([v,t])=>`<option value="${v}"${+LK.after===v?' selected':''}>${t}</option>`).join('')}</select></div>`:''}`)}
+function hojaPin(){hoja(`<header><div><p class="k">Seguridad</p><h2>${LK.pin?'Cambiar la contraseña':'Crear una contraseña'}</h2></div>${X_BTN}</header>
+  <p class="lead">La agenda la pedirá al abrirse en este equipo. Usa de 4 a 6 números que recuerdes; si la olvidas, la recuperas con tu cuenta.</p><div id="pinmsg"></div>
+  <label>Contraseña nueva (4 a 6 números)<input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label>
+  <label>Repítela<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" enterkeyhint="done"></label>
+  <button type="button" class="btn w" data-nb="pinOk">Guardar contraseña</button>`);setTimeout(()=>{const i=$('#pin1');if(i)i.focus()},250)}
+async function pinGuardar(){const a=$('#pin1').value,b=$('#pin2').value,m=t=>{$('#pinmsg').innerHTML=`<div class="msg bad">${t}</div>`};
+  if(!/^\d{4,6}$/.test(a)){m('Usa de 4 a 6 números.');return}if(a!==b){m('Las dos contraseñas no coinciden.');return}
+  const nueva=!LK.pin;await Lock.fijar(a);closeOv($('#acct'));if(S.view==='set')renderSet();
+  toast(nueva?'Contraseña guardada: la agenda la pedirá al abrirse':'Contraseña cambiada');
+  if(nueva&&!LK.bio&&await bioDisp()){const r=await elegir('¿Abrir también con tu huella?','Podrás abrir la agenda con tu huella o tu rostro, y la contraseña queda de respaldo.',[['si','Usar mi huella','btn'],['no','Ahora no','ghost']]);if(r==='si')bioActivar()}}
+async function bioActivar(){try{await bioReg();toast('Huella activada')}catch(e){toast(e&&e.name==='NotAllowedError'?'Se canceló el registro de la huella':'No se pudo activar la huella: '+String((e&&e.message)||e).slice(0,80))}if(S.view==='set')renderSet()}
+async function olvidePin(){
+  if(SY.uid&&!Nube.driver){hojaConectando();await Nube.init();if($('#acct').hidden)return}
+  if(Nube.user){const pw=(Nube.user.provs||[Nube.user.prov]).includes('password')||NATIVE;
+    hoja(`<header><div><p class="k">Seguridad</p><h2>Recuperar el acceso</h2></div>${X_BTN}</header>
+    <p class="lead">Confirma que eres tú con tu cuenta (${esc(Nube.user.email||'')}). Luego se quita la contraseña de la agenda y puedes crear otra en Ajustes.</p><div id="authmsg"></div>
+    ${pw?'<label>Contraseña de tu cuenta<input id="rpw" type="password" autocomplete="current-password" enterkeyhint="go"></label>':''}
+    <button type="button" class="btn w" data-nb="recuperar">${pw?'Confirmar':GLOGO+'Confirmar con Google'}</button>`);
+    setTimeout(()=>{const i=$('#rpw');if(i)i.focus()},250);return}
+  const op=await elegir('Recuperar el acceso','Esta agenda no tiene una cuenta conectada, así que no hay forma de comprobar que eres tú. La única salida es <b>borrar los datos de este equipo</b> y empezar de nuevo; después puedes restaurar un respaldo.',[['borrar','Borrar y empezar de nuevo','btn danger'],['no','Volver','ghost']]);
+  if(op!=='borrar')return;
+  for(const k of[LS,LSN,LSF,LKK,LSY])try{localStorage.removeItem(k)}catch(e){}
+  try{indexedDB.deleteDatabase('agenda-zuma')}catch(e){}
+  setTimeout(()=>location.reload(),300)}
+async function pinRecuperar(){const i=$('#rpw');if(i&&!i.value){msgAuth('Escribe la contraseña de tu cuenta.');return}
+  try{msgAuth('Comprobando…','');if(!i)exento();await Nube.driver.reauth(i?i.value:null);
+    LK.pin=null;LK.bio=null;saveLK();closeOv($('#acct'));Lock.abrir();S.view='set';render();window.scrollTo(0,0);toast('Listo: crea una contraseña nueva aquí, en Seguridad')}
+  catch(e){msgAuth(esc(errNube(e)))}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-au],[data-nb],[data-el]');if(!t)return;const D=t.dataset;
+  if(D.el!=null){const r=elRes;elRes=null;$('#acct').hidden=true;if(r)r(D.el);return}
+  if(D.au){authAccion(D.au);return}
+  const a=D.nb;
+  if(a==='cuenta')openCuenta();
+  else if(a==='ahora')Nube.ahora();
+  else if(a==='salir')Nube.salir();
+  else if(a==='decidir'){closeOv($('#acct'));if(Nube.user)Nube.alCambiar(Nube.user)}
+  else if(a==='pin')hojaPin();
+  else if(a==='pinOk')pinGuardar();
+  else if(a==='recuperar')pinRecuperar()});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const id=ev.target&&ev.target.id;
+  if(id==='apw'){ev.preventDefault();authAccion('entrar')}else if(id==='pin2'){ev.preventDefault();pinGuardar()}else if(id==='rpw'){ev.preventDefault();pinRecuperar()}});
+document.addEventListener('change',async ev=>{const id=ev.target.id;
+  if(id==='lkOn'){if(ev.target.checked){ev.target.checked=false;hojaPin();return}
+    ev.target.checked=true;const r=await elegir('Quitar la contraseña','La agenda se abrirá sin pedir contraseña en este equipo.',[['si','Quitar contraseña','btn'],['no','Cancelar','ghost']]);
+    if(r==='si'){LK.pin=null;LK.bio=null;saveLK();toast('Contraseña quitada')}renderSet();return}
+  if(id==='bioOn'){if(ev.target.checked){ev.target.checked=false;bioActivar()}else{LK.bio=null;saveLK();renderSet()}return}
+  if(id==='lkAfter'){LK.after=+ev.target.value;saveLK()}});
+$('#sync').addEventListener('click',openCuenta);
+addEventListener('online',()=>{chip();nubeUI()});addEventListener('offline',()=>{chip();nubeUI()});
 
 /* ================= GOOGLE CALENDAR ================= */
 function rrule(e){const r={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY'}[e.rep];if(!r)return'';
@@ -719,11 +1063,12 @@ function renderMonth(){
     const{all}=dayItems(x),k=all.filter(e=>isDone(e,x)).length;if(inM){tot+=all.length;dn+=k}
     cells+=`<button type="button" class="mc${inM?'':' out'}${x===t?' td':''}${x===S.day?' sel':''}" data-go="${x}" aria-label="${esc(cap(fLong.format(xd)))}: ${all.length} actividades"><b>${xd.getDate()}</b>${all.length?`<span class="n${k===all.length?' full':''}">${all.length}</span>`:'<span></span>'}${S.notes[x]||fcount(x)?'<i class="nd"></i>':'<i></i>'}</button>`}
   $('#vMonth').innerHTML=`<div class="wkh"><button type="button" class="wnb" data-mo="-1" aria-label="Mes anterior">${IC.left}</button><div><h2>${esc(cap(fMY.format(f1)))}</h2><p>${tot?tot+' actividades · '+Math.round(dn/tot*100)+'% hechas':'Sin actividades este mes'}</p></div><button type="button" class="wnb" data-mo="1" aria-label="Mes siguiente">${IC.right}</button></div><div class="mg">${'LMMJVSD'.split('').map(c=>`<span class="wd2">${c}</span>`).join('')}${cells}</div><p class="small">El número indica las actividades del día (en verde si están todas hechas). El punto naranja indica que hay anotaciones.</p>`}
-const VER='3.2',VER_FULL='3.2.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
+const VER='3.3',VER_FULL='3.3.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
 function renderNote(){$('#syncNote').textContent=(NATIVE?'Agenda ZUMA para Android · versión '+VER_FULL:'Agenda ZUMA · versión '+VER)+' · ZUMA Ingenieros'}
 function ntState(){if(NATIVE){const g=S.nperm==='granted';$('#ntSt').textContent=g?(S.exact==='denied'?'Activadas · alarmas exactas desactivadas':'Activadas · '+(S.nsched||0)+' avisos programados'):'Sin activar';$('#ntBtn').hidden=g;return}let s;if(!('Notification' in window))s='No disponibles en este navegador';else if(Notification.permission==='granted'&&S.cfg.sys)s='Activadas';else if(Notification.permission==='denied')s='Bloqueadas: actívalas en los ajustes del teléfono';else s='Sin activar';$('#ntSt').textContent=s;$('#ntBtn').hidden=Notification&&Notification.permission==='granted'&&S.cfg.sys}
 function setRemSel(sel,v){if(![...sel.options].some(o=>+o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=remLabel(v);sel.append(o)}sel.value=String(v)}
 function renderSet(){
+  renderNubeCard();renderSegCard();
   const ds=S.day,nm=nowMin(),past=ds<todayS(),isT=ds===todayS(),lab=dayLabel(ds,true);
   const timed=past?[]:dayItems(ds).timed.filter(e=>!isDone(e,ds)&&!(isT&&endMin(e)<=nm)),un=timed.filter(e=>!e.gcal);
   $('#pendCal').innerHTML=!timed.length?`<p class="pc">No quedan actividades con hora por enviar para ${esc(lab)}.</p>`:un.length?`<p class="pc"><b>${un.length} de ${timed.length}</b> actividades de ${esc(lab)} aún no están en tu calendario.</p><div class="btns"><a class="btn" href="${esc(gcalUrl(un[0],ds))}" target="_blank" rel="noopener" data-gc="${esc(un[0].id)}">${IC.cal}Enviar «${esc(un[0].title.length>28?un[0].title.slice(0,27)+'…':un[0].title)}»</a></div>`:`<p class="pc ok">Todas las actividades con hora de ${esc(lab)} ya están en tu calendario.</p>`;
@@ -827,8 +1172,8 @@ function ltFix(fid,list){const st=CK[fid],a=st.ai,f=$('#'+fid);if(!a||a.status!=
   const rest=[];for(const m of a.ms){if(done.some(x=>x.m===m))continue;let sh=0,bad=false;for(const x of done){if(x.m.i+x.m.len<=m.i)sh+=x.rep.length-x.m.len;else if(x.m.i<m.i+m.len&&m.i<x.m.i+x.m.len)bad=true}if(!bad)rest.push(Object.assign({},m,{i:m.i+sh}))}
   st.ai={status:'done',src:t,ms:rest};setField(fid,t);
   toast(done.length===1?'Corrección aplicada':'Corregidas '+done.length+' observaciones',()=>{st.ai=null;setField(fid,before)})}
-function addWord(w){w=String(w||'').trim().replace(/\s+/g,' ').slice(0,40);if(!w)return false;S.cfg.dict=S.cfg.dict||[];if(!S.cfg.dict.some(x=>x.toLowerCase()===w.toLowerCase()))S.cfg.dict.push(w);saveCfg();refreshDict();ckRefresh();if(S.menu&&S.menu.type==='dict')renderMenu();return true}
-function delWord(w){S.cfg.dict=(S.cfg.dict||[]).filter(x=>x!==w);saveCfg();refreshDict();ckRefresh();if(S.menu&&S.menu.type==='dict')renderMenu()}
+function addWord(w){w=String(w||'').trim().replace(/\s+/g,' ').slice(0,40);if(!w)return false;S.cfg.dict=S.cfg.dict||[];if(!S.cfg.dict.some(x=>x.toLowerCase()===w.toLowerCase()))S.cfg.dict.push(w);saveCfg();Nube.cfg();refreshDict();ckRefresh();if(S.menu&&S.menu.type==='dict')renderMenu();return true}
+function delWord(w){S.cfg.dict=(S.cfg.dict||[]).filter(x=>x!==w);saveCfg();Nube.cfg();refreshDict();ckRefresh();if(S.menu&&S.menu.type==='dict')renderMenu()}
 function ltIgnore(fid,i){const st=CK[fid],a=st.ai;if(!a||!a.ms[i])return;const m=a.ms[i];
   if(m.spell){const w=m.from;a.ms=a.ms.filter(x=>!(x.spell&&x.from.toLowerCase()===w.toLowerCase()));addWord(w);toast('«'+w+'» agregada a tu diccionario',()=>delWord(w))}
   else{a.ms=a.ms.filter(x=>x!==m)}ckRender(fid)}
@@ -897,7 +1242,7 @@ function renderMenu(){const m=S.menu;if(!m)return;
   if(m.confirm)h+=e.rep!=='none'?`<p class="note" style="margin:0 0 10px">Esta actividad se repite.</p><div class="acts"><button type="button" data-act="delOne">${IC.trash}Eliminar solo ${esc(dayLabel(ds,true))}</button><button type="button" class="danger" data-act="delAll">${IC.trash}Eliminar toda la serie</button><button type="button" data-act="back">${IC.left}Volver</button></div>`:`<div class="acts"><button type="button" class="danger" data-act="delAll">${IC.trash}Sí, eliminar</button><button type="button" data-act="back">${IC.left}Volver</button></div>`;
   else h+=`<div class="acts"><button type="button" data-act="done">${IC.check}${done?'Marcar como pendiente':'Marcar como hecha'}</button><a href="${esc(gcalUrl(e,ds))}" target="_blank" rel="noopener" data-gc="${esc(e.id)}">${IC.cal}${e.gcal?'Enviar otra vez a Google Calendar':'Agregar a Google Calendar'}</a><button type="button" data-act="ics">${IC.cal}Descargar .ics (Samsung, Outlook)</button><button type="button" data-act="edit">${IC.edit}Editar</button>${e.rep==='none'?`<button type="button" data-act="mv">${IC.arrow}Pasar al día siguiente</button>`:`<button type="button" data-act="skip">${IC.arrow}Saltar ${esc(dayLabel(ds,true))}</button>`}<button type="button" data-act="dup">${IC.dup}Duplicar</button><button type="button" data-act="copy">${IC.copy}Copiar texto</button><button type="button" class="danger" data-act="del">${IC.trash}Eliminar</button></div>`;
   $('#menuBox').innerHTML=h}
-function closeOv(el){if(!el)return;el.hidden=true;if(el.id==='fview'){clearTimeout(fvT);saveFotoMeta()}if(el.id==='menu')S.menu=null;if(el.id==='sheet'){S.edit=null;for(const f of['fTitle','fNotes']){const st=CK[f];if(st.ctl)st.ctl.abort()}if(S.dictF==='fNotes')stopMic()}}
+function closeOv(el){if(!el)return;el.hidden=true;if(el.id==='acct'&&elRes){const r=elRes;elRes=null;r(null)}if(el.id==='fview'){clearTimeout(fvT);saveFotoMeta()}if(el.id==='menu')S.menu=null;if(el.id==='sheet'){S.edit=null;for(const f of['fTitle','fNotes']){const st=CK[f];if(st.ctl)st.ctl.abort()}if(S.dictF==='fNotes')stopMic()}}
 function menuAct(a){const m=S.menu;if(!m||m.type!=='ev')return;const e=S.evs[m.id],menu=$('#menu');if(!e){closeOv(menu);return}const ds=m.ds,b=clone(e);
   if(a==='edit'){closeOv(menu);openForm(e.id);return}
   if(a==='done'){closeOv(menu);toggleDone(e.id,ds);return}
@@ -976,10 +1321,10 @@ function blobDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();
 async function nativeShareFile(name,blob,title){const FS=PL('Filesystem'),SH=PL('Share');if(!FS||!SH){toast('No se pudo compartir el archivo');return'cancel'}
   try{const data=(await blobDataURL(blob)).split(',')[1];const w=await FS.writeFile({path:name,data,directory:'CACHE'});await SH.share({title,dialogTitle:title,files:[w.uri]});return'shared'}
   catch(e){const m=String((e&&e.message)||e);if(/cancel/i.test(m))return'cancel';toast('No se pudo compartir el archivo');return'cancel'}}
-async function saveOut(name,blob,title){if(NATIVE)return nativeShareFile(name,blob,title);dlBlob(name,blob);return'saved'}
-async function shareFile(name,blob,title){if(NATIVE)return nativeShareFile(name,blob,title);return shareOrSave(name,blob,title)}
-function openExt(url){if(NATIVE&&PL('Browser')){PL('Browser').open({url}).catch(()=>{});return}const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
-async function shareText(s){if(NATIVE&&PL('Share')){try{await PL('Share').share({text:s,dialogTitle:'Compartir resumen'})}catch(e){}return}if(navigator.share){try{await navigator.share({text:s});return}catch(e){if(e&&e.name==='AbortError')return}}copyText(s,'Resumen copiado. Pégalo en WhatsApp o donde quieras.')}
+async function saveOut(name,blob,title){exento();if(NATIVE)return nativeShareFile(name,blob,title);dlBlob(name,blob);return'saved'}
+async function shareFile(name,blob,title){exento();if(NATIVE)return nativeShareFile(name,blob,title);return shareOrSave(name,blob,title)}
+function openExt(url){exento();if(NATIVE&&PL('Browser')){PL('Browser').open({url}).catch(()=>{});return}const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
+async function shareText(s){exento();if(NATIVE&&PL('Share')){try{await PL('Share').share({text:s,dialogTitle:'Compartir resumen'})}catch(e){}return}if(navigator.share){try{await navigator.share({text:s});return}catch(e){if(e&&e.name==='AbortError')return}}copyText(s,'Resumen copiado. Pégalo en WhatsApp o donde quieras.')}
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 const icsZ=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
 function icsAt(ds,hm){const a=ds.split('-').map(Number),b=hm.split(':').map(Number);return icsZ(new Date(a[0],a[1]-1,a[2],b[0],b[1]))}
@@ -1027,7 +1372,7 @@ async function pdfDay(ds){
   else{doc.setTextColor(91,104,120);doc.text('Sin anotaciones.',M,y+4)}
   y+=6;const fl=fotosOf(ds);
   if(fl.length){sec('Registro fotográfico');const colW=(CW-6)/2,maxH=70;let col=0,rowY=y,rowH=0,n=0;
-    for(const m of fl){const r=await fotoGet(m.id).catch(()=>null);if(!r||!r.blob)continue;n++;let url;try{url=await blobDataURL(r.blob)}catch(e){continue}
+    for(const m of fl){const r=await fotoBlob(m.id).catch(()=>null);if(!r||!r.blob)continue;n++;let url;try{url=await blobDataURL(r.blob)}catch(e){continue}
       let w=colW,h=colW*(r.h||3)/(r.w||4);if(h>maxH){h=maxH;w=maxH*(r.w||4)/(r.h||3)}
       const ev=m.ev&&S.evs[m.ev]?S.evs[m.ev].title:'';doc.setFont('helvetica','normal');doc.setFontSize(8.5);
       const cl=doc.splitTextToSize(T('Foto '+n+' · '+m.time+(ev?' · '+ev:'')+(m.cap?' — '+m.cap:'')),colW);const bh=h+4+cl.length*3.7+5;
@@ -1068,7 +1413,7 @@ $('#icsIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.t
   if(!out.length){toast(raw.length?'Ese archivo no tiene eventos recientes ni futuros.':'Ese archivo no tiene eventos de calendario.');return}
   const take=out.slice(0,400);putMany(take);toast('Importados '+take.length+(take.length===1?' evento':' eventos')+(old?' · '+old+' antiguos omitidos':'')+(out.length>400?' · solo los primeros 400':''))});
 async function backup(){if(ntDirty)flushNote();const fotos=[];
-  try{const all=await fotosAll();if(all&&all.length)toast('Preparando el respaldo con '+all.length+' fotos…');for(const f of all||[])if(f&&f.blob)fotos.push({id:f.id,date:f.date,time:f.time,cap:f.cap||'',ev:f.ev||'',w:f.w,h:f.h,created:f.created,data:await blobDataURL(f.blob)})}catch(e){}
+  try{const all=await fotosAll();if(all&&all.length)toast('Preparando el respaldo con '+all.length+' fotos…');for(const f0 of all||[]){const f=f0&&!f0.blob?await fotoBlob(f0.id).catch(()=>null):f0;if(f&&f.blob)fotos.push({id:f.id,date:f.date,time:f.time,cap:f.cap||'',ev:f.ev||'',w:f.w,h:f.h,created:f.created,data:await blobDataURL(f.blob)})}}catch(e){}
   const j=JSON.stringify({app:'zuma-agenda',version:4,exportado:new Date().toISOString(),actividades:Object.values(S.evs),anotaciones:Object.values(S.notes),fotos});
   const r=await saveOut('agenda-zuma-respaldo-'+todayS()+'.json',new Blob([j],{type:'application/json'}),'Respaldo de Agenda ZUMA');
   if(r!=='cancel'){S.cfg.lastBk=Date.now();saveCfg();toast(NATIVE?'Respaldo listo. Guárdalo en Drive o en tus archivos.':'Respaldo descargado en tu carpeta de descargas');if(S.view==='set')renderSet()}}
@@ -1079,7 +1424,7 @@ $('#bkIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.ta
     if(!arr.length&&!nts.length&&!fts.length){toast('El respaldo no tiene datos válidos');return}
     for(const n of nts){S.notes[n.date]=n;qWrite('notas/'+n.date,clone(n))}saveNotesLocal();$('#dayNote').dataset.ds='';putMany(arr);
     let fo=0;for(const f of fts){try{const rec={id:f.id,date:f.date,time:f.time,cap:String(f.cap||'').slice(0,200),ev:String(f.ev||''),w:+f.w||0,h:+f.h||0,created:+f.created||Date.now(),blob:dataBlob(f.data)};await fotoPut(rec);S.fmeta[rec.id]={id:rec.id,date:rec.date,time:rec.time,cap:rec.cap,ev:rec.ev,created:rec.created};fo++}catch(e){}}
-    fotoV++;renderFotos(true);renderHead();
+    fotoV++;renderFotos(true);renderHead();if(fo)Nube.subirFotosPend();
     toast('Restauradas '+arr.length+' actividades, '+nts.length+' anotaciones y '+fo+' fotos')}catch(e){toast('Ese archivo no es un respaldo de la agenda')}});
 $('#cpDay').onclick=$('#cpDay2').onclick=()=>{if(ntDirty)flushNote();shareText(daySummary(S.day))};
 $('#icsDay').onclick=()=>saveICS(icsRange(S.day,1),'agenda-'+S.day+'.ics');
@@ -1088,7 +1433,7 @@ $('#dictBtn').onclick=()=>{S.menu={type:'dict'};renderMenu();$('#menu').hidden=f
 $('#pdfDay').onclick=$('#pdfDay2').onclick=()=>pdfDay(S.day);
 $('#cSound').addEventListener('change',e=>{S.cfg.sound=e.target.checked;saveCfg();if(S.cfg.sound)beep()});
 $('#cFix').addEventListener('change',e=>{S.cfg.autofix=e.target.checked;saveCfg()});
-$('#cRem').addEventListener('change',e=>{S.cfg.rem=+e.target.value;saveCfg();toast('Aviso por defecto: '+remLabel(S.cfg.rem).toLowerCase())});
+$('#cRem').addEventListener('change',e=>{S.cfg.rem=+e.target.value;saveCfg();Nube.cfg();toast('Aviso por defecto: '+remLabel(S.cfg.rem).toLowerCase())});
 $('#ntBtn').onclick=async()=>{if(NATIVE){const LN=PL('LocalNotifications');let p={display:'denied'};try{p=await LN.requestPermissions()}catch(e){}S.nperm=p.display;S.cfg.sys=p.display==='granted';saveCfg();
     if(p.display==='granted'){toast('Notificaciones activadas');scheduleNative()}else toast('Actívalas en Ajustes del teléfono › Aplicaciones › Agenda ZUMA › Notificaciones.');renderSet();return}
   if(!('Notification' in window)){toast('Este navegador no permite notificaciones. Usa el botón Al calendario.');return}
@@ -1138,7 +1483,7 @@ document.addEventListener('keydown',ev=>{
 let lastMin=-1,lastDay=todayS();
 function tick(){const now=new Date(),t=ymd(now);if(t!==lastDay){if(S.day===lastDay)S.day=t;lastDay=t}check();const m=now.getHours()*60+now.getMinutes();if(m!==lastMin){lastMin=m;render()}}
 setInterval(tick,15000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNote();else tick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNote();else{tick();chip()}});
 /* ================= FOTOS DE LA BITÁCORA ================= */
 S.fmeta={};let fotoV=0,idb=null;
 function idbOpen(){if(idb)return Promise.resolve(idb);return new Promise((res,rej)=>{let r;try{r=indexedDB.open('agenda-zuma',1)}catch(e){rej(e);return}
@@ -1151,16 +1496,16 @@ function fcount(ds){let n=0;for(const k in S.fmeta)if(S.fmeta[k].date===ds)n++;r
 function dataBlob(u){const i=u.indexOf(','),mime=(u.slice(0,i).match(/data:([^;]+)/)||[])[1]||'image/jpeg',bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:mime})}
 async function loadFotoMeta(){try{const all=await fotosAll();S.fmeta={};for(const f of all||[])if(f&&f.id)S.fmeta[f.id]={id:f.id,date:f.date,time:f.time,cap:f.cap||'',ev:f.ev||'',created:f.created||0}}catch(e){S.fotoOff=true}fotoV++;renderFotos(true);renderHead();if(S.view==='week')renderWeek();else if(S.view==='month')renderMonth()}
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),2000)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
-async function compress(file){const img=await loadImg(file),W0=img.naturalWidth,H0=img.naturalHeight;if(!W0||!H0)throw new Error('size');const k=Math.min(1,1600/Math.max(W0,H0)),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));
+async function compress(file,max,q){const img=await loadImg(file),W0=img.naturalWidth,H0=img.naturalHeight;if(!W0||!H0)throw new Error('size');const k=Math.min(1,(max||1600)/Math.max(W0,H0)),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.76));if(!blob)throw new Error('blob');return{blob,w,h}}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q||.76));if(!blob)throw new Error('blob');return{blob,w,h}}
 async function addFotos(files){if(S.fotoOff){toast('Este navegador no permite guardar fotos.');return}const ds=S.day;let ok=0,bad=0,last=null;
   toast(files.length===1?'Guardando la foto…':'Guardando '+files.length+' fotos…');
   for(const file of files){try{const{blob,w,h}=await compress(file),lm=new Date(file.lastModified||Date.now());
     const time=ymd(lm)===ds?pad(lm.getHours())+':'+pad(lm.getMinutes()):fromMin(nowMin());
     const f={id:'f'+Date.now().toString(36)+rid(),date:ds,time,cap:'',ev:'',blob,w,h,created:Date.now()};await fotoPut(f);
     S.fmeta[f.id]={id:f.id,date:ds,time,cap:'',ev:'',created:f.created};last=f.id;ok++}catch(e){bad++}}
-  fotoV++;renderFotos(true);renderHead();
+  fotoV++;renderFotos(true);renderHead();if(ok)Nube.subirFotosPend();
   if(!ok){toast('No se pudo leer la foto. Si tu cámara guarda en HEIC, cámbiala a JPG.');return}
   toast((ok===1?'Foto guardada':ok+' fotos guardadas')+(bad?' · '+bad+' no se pudieron leer':'')+(ok===1?' · escribe una descripción':''));
   if(ok===1&&files.length===1&&last)openFoto(last)}
@@ -1171,7 +1516,7 @@ async function renderFotos(force){const ds=S.day,grid=$('#fGrid');if(!grid)retur
   for(const[k,u]of turl)if(!list.some(f=>f.id===k)){URL.revokeObjectURL(u);turl.delete(k)}
   if(!list.length){grid.innerHTML=`<p class="fempty">${S.fotoOff?'Este navegador no permite guardar fotos.':'Toma fotos del avance, del material o de las observaciones. Salen en el parte diario en PDF.'}</p>`;return}
   grid.innerHTML=list.map((f,i)=>`<button type="button" class="ft" data-foto="${esc(f.id)}" aria-label="Foto ${i+1} de las ${f.time}${f.cap?': '+esc(f.cap):''}"><img alt="" data-fid="${esc(f.id)}"><span>${f.time}</span>${f.cap?'<b></b>':''}</button>`).join('');
-  for(const f of list){let u=turl.get(f.id);if(!u){const r=await fotoGet(f.id).catch(()=>null);if(!r||!r.blob)continue;u=URL.createObjectURL(r.blob);turl.set(f.id,u)}
+  for(const f of list){let u=turl.get(f.id);if(!u){const r=await fotoBlob(f.id).catch(()=>null);if(!r||!r.blob)continue;u=URL.createObjectURL(r.blob);turl.set(f.id,u)}
     if(fotoKey!==key)return;const im=grid.querySelector(`img[data-fid="${CSS.escape(f.id)}"]`);if(im)im.src=u}}
 let FV={list:[],i:0},fvT=null;
 function openFoto(id){const m=S.fmeta[id];if(!m)return;const list=fotosOf(m.date),i=list.findIndex(f=>f.id===id);if(i<0)return;FV={list,i};$('#fview').hidden=false;showFoto()}
@@ -1180,18 +1525,18 @@ async function showFoto(){const f=FV.list[FV.i];if(!f)return;const m=S.fmeta[f.i
   $('#fvCap').value=m.cap;$('#fvTime').value=m.time;
   const items=dayItems(m.date).all,sel=$('#fvEv');sel.innerHTML='<option value="">Sin actividad</option>'+items.map(e=>`<option value="${esc(e.id)}">${esc((e.start?e.start+' · ':'')+e.title)}</option>`).join('');sel.value=items.some(e=>e.id===m.ev)?m.ev:'';
   $('#fvPrev').disabled=FV.i===0;$('#fvNext').disabled=FV.i>=FV.list.length-1;
-  let u=turl.get(f.id);if(!u){const r=await fotoGet(f.id).catch(()=>null);if(r&&r.blob){u=URL.createObjectURL(r.blob);turl.set(f.id,u)}}if(u)$('#fvImg').src=u}
+  let u=turl.get(f.id);$('#fvImg').removeAttribute('src');if(!u){const r=await fotoBlob(f.id).catch(()=>null);if(r&&r.blob){u=URL.createObjectURL(r.blob);turl.set(f.id,u)}}if(u&&FV.list[FV.i]===f)$('#fvImg').src=u}
 async function saveFotoMeta(){const f=FV.list[FV.i];if(!f)return;const m=S.fmeta[f.id];if(!m)return;
   const cap=$('#fvCap').value.trim().slice(0,200),tm=$('#fvTime').value,time=TM.test(tm)?tm:m.time,ev=$('#fvEv').value;
   if(cap===m.cap&&time===m.time&&ev===m.ev)return;const r=await fotoGet(f.id).catch(()=>null);if(!r)return;
-  r.cap=cap;r.time=time;r.ev=ev;await fotoPut(r);Object.assign(m,{cap,time,ev});fotoV++;
+  r.cap=cap;r.time=time;r.ev=ev;await fotoPut(r);Nube.fotoCambio(r);Object.assign(m,{cap,time,ev});fotoV++;
   if(!$('#fview').hidden){$('#fvT').textContent=cap||'Foto '+(FV.i+1);$('#fvK').textContent=dayLabel(m.date)+' · '+time}renderFotos(true)}
 ['fvCap','fvTime','fvEv'].forEach(id=>$('#'+id).addEventListener(id==='fvCap'?'input':'change',()=>{clearTimeout(fvT);fvT=setTimeout(saveFotoMeta,500)}));
 $('#fvPrev').onclick=async()=>{clearTimeout(fvT);await saveFotoMeta();if(FV.i>0){FV.i--;showFoto()}};
 $('#fvNext').onclick=async()=>{clearTimeout(fvT);await saveFotoMeta();if(FV.i<FV.list.length-1){FV.i++;showFoto()}};
-$('#fvDel').onclick=async()=>{const f=FV.list[FV.i];if(!f)return;const r=await fotoGet(f.id).catch(()=>null);await fotoDel(f.id).catch(()=>{});delete S.fmeta[f.id];fotoV++;FV={list:[],i:0};$('#fview').hidden=true;renderFotos(true);renderHead();
-  toast('Foto eliminada',async()=>{if(!r)return;await fotoPut(r);S.fmeta[r.id]={id:r.id,date:r.date,time:r.time,cap:r.cap||'',ev:r.ev||'',created:r.created};fotoV++;renderFotos(true);renderHead()})};
-$('#fvShare').onclick=async()=>{clearTimeout(fvT);await saveFotoMeta();const f=FV.list[FV.i],r=f&&await fotoGet(f.id).catch(()=>null);if(!r)return;await shareFile('foto-'+r.date+'-'+r.time.replace(':','')+'.jpg',r.blob,r.cap||'Foto de obra')};
+$('#fvDel').onclick=async()=>{const f=FV.list[FV.i];if(!f)return;const r=await fotoBlob(f.id).catch(()=>null);await fotoDel(f.id).catch(()=>{});Nube.fotoBorrada(f.id);delete S.fmeta[f.id];fotoV++;FV={list:[],i:0};$('#fview').hidden=true;renderFotos(true);renderHead();
+  toast('Foto eliminada',async()=>{if(!r)return;r.nube=0;await fotoPut(r);Nube.subirFotosPend();S.fmeta[r.id]={id:r.id,date:r.date,time:r.time,cap:r.cap||'',ev:r.ev||'',created:r.created};fotoV++;renderFotos(true);renderHead()})};
+$('#fvShare').onclick=async()=>{clearTimeout(fvT);await saveFotoMeta();const f=FV.list[FV.i],r=f&&await fotoBlob(f.id).catch(()=>null);if(!r||!r.blob)return;await shareFile('foto-'+r.date+'-'+r.time.replace(':','')+'.jpg',r.blob,r.cap||'Foto de obra')};
 
 /* ================= APP ANDROID: ALARMAS REALES ================= */
 const nid=s=>{let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return(Math.abs(h)%1000000000)+1};
@@ -1214,9 +1559,9 @@ function nativeSnooze(e,ds,st){const LN=PL('LocalNotifications');if(!LN)return;
 async function nativeInit(){document.documentElement.classList.add('native');
   try{const SB=PL('SystemBars');if(SB)SB.setStyle({style:'DARK',bar:'StatusBar'})}catch(e){}
   const A=PL('App');
-  if(A){A.addListener('backButton',()=>{if(!$('#alarm').hidden){nextAlarm();return}const open=$$('.ov:not([hidden])');if(open.length){closeOv(open[open.length-1]);return}
+  if(A){A.addListener('backButton',()=>{if(Lock.abierto){if(!$('#acct').hidden){closeOv($('#acct'));return}A.minimizeApp().catch(()=>{});return}if(!$('#alarm').hidden){nextAlarm();return}const open=$$('.ov:not([hidden])');if(open.length){closeOv(open[open.length-1]);return}
       if(S.view!=='day'){S.view='day';render();return}if(S.day!==todayS()){S.day=todayS();render();return}A.minimizeApp().catch(()=>{})});
-    A.addListener('resume',()=>{tick();scheduleSoon();calSoon()});A.addListener('pause',()=>{flushNote()})}
+    A.addListener('resume',()=>{lkVuelve();tick();scheduleSoon();calSoon();chip()});A.addListener('pause',()=>{lkPausa();flushNote()})}
   const LN=PL('LocalNotifications');if(!LN)return;
   try{await LN.createChannel({id:'avisos',name:'Avisos de actividades',description:'Recordatorios antes de cada actividad',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#E3A72F'})}catch(e){}
   try{await LN.registerActionTypes({types:[{id:'AVISO',actions:[{id:'done',title:'Hecha'},{id:'snooze',title:'Posponer 10 min'}]}]})}catch(e){}
@@ -1240,7 +1585,7 @@ function renderApkCard(){const tx=$('#apkTxt'),bt=$('#apkBtns');
     $('#updBtn').onclick=()=>checkApkUpdate(true);
     const ex=$('#exBtn');if(ex)ex.onclick=async()=>{try{const r=await PL('LocalNotifications').changeExactNotificationSetting();S.exact=(r&&(r.exact_alarm||r.exactAlarm))||S.exact}catch(e){}scheduleNative();renderSet()};
     $('#avTxt').textContent='Las alarmas están programadas en el teléfono: suenan a la hora del aviso aunque la app esté cerrada, con los botones Hecha y Posponer 10 min.';return}
-  tx.textContent='Descarga la versión Android: las alarmas suenan aunque la app esté cerrada y sin internet. Para pasar tus datos usa Descargar respaldo aquí y Restaurar en la app.';
+  tx.textContent='Descarga la versión Android: las alarmas suenan aunque la app esté cerrada y sin internet. Para tener tus datos allí, inicia sesión en la app con tu mismo correo.';
   bt.innerHTML=`<a class="btn sm" href="${esc(APK_URL)}" rel="noopener">Descargar app Android (APK)</a>`}
 
 
@@ -1306,8 +1651,6 @@ async function doInstall(){if(!instEv){S.view='set';render();return}instEv.promp
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;updInst()});
 addEventListener('appinstalled',()=>{instEv=null;updInst();toast('Agenda ZUMA quedó instalada en tu pantalla de inicio')});
 $('#instNo').onclick=()=>{S.cfg.instNo=true;saveCfg();updInst()};
-function netChip(){if(navigator.onLine)setSync('Guardado aquí','ok');else setSync('Sin internet · funciona igual','warn')}
-addEventListener('online',netChip);addEventListener('offline',netChip);
 (async()=>{try{if(navigator.storage&&navigator.storage.persisted){let p=await navigator.storage.persisted();if(!p&&navigator.storage.persist)p=await navigator.storage.persist();S.persist=!!p}}catch(e){}if(S.view==='set')renderSet()})();
 if(!NATIVE&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)){
   const had=!!navigator.serviceWorker.controller;let reloading=false;
@@ -1321,7 +1664,8 @@ if(!NATIVE&&'serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.
 $$('[data-mic]').forEach(b=>b.hidden=!SR);
 ['fCam','fGal'].forEach(id=>$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addFotos(fs)}));
 document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank"]');if(a&&NATIVE){e.preventDefault();openExt(a.href)}},true);
-netChip();renderNote();tick();updInst();loadFotoMeta();if(NATIVE)nativeInit();
+chip();renderNote();tick();updInst();loadFotoMeta();if(NATIVE)nativeInit();if(SY.uid)setTimeout(()=>Nube.init(),300);
+if(window.__NUBE_DRIVER__)window.__AG__={S,Nube,Lock,LK,lkPausa,lkVuelve,get SY(){return SY},put,del,putNote,fotosAll,fotoGet,renderFotos,render};
 {const q=new URLSearchParams(location.search),a=q.get('a');if(a){try{history.replaceState(null,'',location.pathname)}catch(e){}
   setTimeout(()=>{if(a==='nueva')openForm(null);else if(a==='notas'){S.view='day';S.day=todayS();render();const n=$('#dayNote');n.scrollIntoView({block:'center'});n.focus()}else if(a==='buscar')openSearch();else if(a==='done'||a==='snooze')notifAct(a,q.get('id'),q.get('ds'),+q.get('st'))},250)}}
 setTimeout(()=>{const n=Object.keys(S.evs).length+Object.keys(S.notes).length,t=todayS();if(n>=3&&(!S.cfg.lastBk||Date.now()-S.cfg.lastBk>7*864e5)&&S.cfg.bkNag!==t){S.cfg.bkNag=t;saveCfg();toast('Hace más de una semana que no guardas un respaldo',backup,'Guardar',9000)}},5000);

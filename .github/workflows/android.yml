@@ -37,7 +37,7 @@ jobs:
       - name: Archivos de la app
         run: |
           rm -rf www && mkdir www
-          cp index.html manifest.webmanifest jspdf.umd.min.js *.png *.woff2 www/
+          cp index.html manifest.webmanifest jspdf.umd.min.js firebase-zuma.js *.png *.woff2 www/
 
       - name: Proyecto Android
         env:

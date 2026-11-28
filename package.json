@@ -1,6 +1,6 @@
 {
   "name": "agenda-zuma",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "Agenda ZUMA · ZUMA Ingenieros — app web instalable y app Android con alarmas reales",
   "dependencies": {

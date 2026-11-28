@@ -19,9 +19,13 @@ Abre esa dirección en Chrome y toca **Instalar** (o ⋮ › Instalar aplicació
 
 Reemplaza los archivos y cambia el número de `VERSION` en `sw.js`. La app avisará «Hay una versión nueva» y se actualiza con un toque. Los datos no se pierden.
 
-## Datos
+## Datos y sincronización
 
-Todo se guarda en el teléfono (sin servidores). Usa Ajustes › Descargar respaldo para guardar una copia. La «Revisión avanzada» del corrector envía el texto al servicio LanguageTool solo cuando tocas ese botón.
+Todo se guarda en el equipo y funciona sin internet. Desde la versión 3.3, si inicias sesión (Ajustes › Tu agenda en todos tus equipos) las actividades, anotaciones, fotos y el diccionario se sincronizan con tu cuenta en Firebase (el mismo proyecto `gastos-zuma` de Gastos ZUMA, en `users/{uid}/agenda`, `notas`, `agfotos`, `agimg` y `agmeta`). Entra con el mismo correo en el celular, la tablet o la app Android y verás lo mismo en todos. Ajustes › Descargar respaldo sigue sirviendo para guardar una copia en un archivo. La «Revisión avanzada» del corrector envía el texto al servicio LanguageTool solo cuando tocas ese botón.
+
+## Contraseña y huella
+
+En Ajustes › Contraseña de la agenda puedes pedir un PIN de 4 a 6 números al abrir la app (se guarda cifrado con PBKDF2 solo en ese equipo) y abrirla con la huella: en la web con WebAuthn y en la app Android con `BiometricPrompt` (`android-src/ZumaBioPlugin.java`). Si olvidas el PIN, se recupera confirmando la contraseña de tu cuenta.
 
 ## App Android (alarmas reales)
 
