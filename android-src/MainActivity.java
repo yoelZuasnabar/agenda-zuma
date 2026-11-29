@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ZumaCalendarPlugin.class);
         registerPlugin(ZumaBioPlugin.class);
+        registerPlugin(ZumaOcrPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

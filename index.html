@@ -311,6 +311,12 @@ html.locked body>*:not(#lock):not(#acct){visibility:hidden}
 .fgrid.mini{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .mfo label.tl{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;color:var(--ink);font:500 calc(14px*var(--fs)) 'IBM Plex Sans',sans-serif;letter-spacing:0;text-transform:none}.mfo .fempty{margin-top:6px}
 .meta .fc{color:var(--steel);font-weight:500}
+.fimg{position:relative;display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:11px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--steel) 50%,var(--line));background:color-mix(in srgb,var(--steel) 7%,var(--card));cursor:pointer;color:var(--ink)}
+.fimg:active{background:color-mix(in srgb,var(--steel) 14%,var(--card))}
+.fimg svg{width:28px;height:28px;color:var(--steel);flex:none}.fimg span{min-width:0}
+.fimg b{display:block;font:600 calc(15px*var(--fs))/1.3 Sora,sans-serif}.fimg small{display:block;color:var(--mute);font-size:calc(13px*var(--fs));line-height:1.35}
+.fimg input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.fimg.busy{pointer-events:none}.fimg.busy svg{animation:blink .8s ease-in-out infinite alternate}
 </style>
 <script>try{var zc=JSON.parse(localStorage.getItem('zuma-agenda-cfg')||'{}'),zd=document.documentElement;if(zc.tema&&zc.tema!=='auto')zd.setAttribute('data-tema',zc.tema==='azul'?'petroleo':zc.tema);if(zc.fs>1)zd.setAttribute('data-fs',zc.fs)}catch(e){}</script>
 </head>
@@ -337,6 +343,7 @@ html.locked body>*:not(#lock):not(#acct){visibility:hidden}
       <input id="qaIn" enterkeyhint="done" placeholder="Ej.: 9:30 Revisión de planos" aria-label="Agregar actividad rápida" spellcheck="true" lang="es">
       <button class="btn" type="submit">Agregar</button>
     </form>
+    <label class="fimg" id="agImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h3l2-3h5"/><path d="M21 12v7H3V8.5"/><circle cx="12" cy="13.5" r="3.6"/><path d="M18 2.5v5M15.5 5h5"/></svg><span><b>Agendar desde foto o captura</b><small id="agSub">Invitaciones, citaciones, oficios o mensajes: leo la fecha y la hora</small></span><input type="file" id="agIn" accept="image/*" aria-label="Agendar desde foto o captura"></label>
     <p class="qhint">Escribe la hora y la actividad. Entiende «mañana», «el lunes», «3pm» o «9:00-10:30», y corrige las tildes al agregar. <button type="button" class="lk" id="qaMore">Más detalles</button></p>
     <div id="list"></div>
     <div id="tasksWrap" hidden><h2 class="sec">Pendientes sin hora</h2><div id="tasks"></div></div>
@@ -1099,7 +1106,7 @@ function renderMonth(){
     const{all}=dayItems(x),k=all.filter(e=>isDone(e,x)).length;if(inM){tot+=all.length;dn+=k}
     cells+=`<button type="button" class="mc${inM?'':' out'}${x===t?' td':''}${x===S.day?' sel':''}" data-go="${x}" aria-label="${esc(cap(fLong.format(xd)))}: ${all.length} actividades"><b>${xd.getDate()}</b>${all.length?`<span class="n${k===all.length?' full':''}">${all.length}</span>`:'<span></span>'}${S.notes[x]||fcount(x)?'<i class="nd"></i>':'<i></i>'}</button>`}
   $('#vMonth').innerHTML=`<div class="wkh"><button type="button" class="wnb" data-mo="-1" aria-label="Mes anterior">${IC.left}</button><div><h2>${esc(cap(fMY.format(f1)))}</h2><p>${tot?tot+' actividades · '+Math.round(dn/tot*100)+'% hechas':'Sin actividades este mes'}</p></div><button type="button" class="wnb" data-mo="1" aria-label="Mes siguiente">${IC.right}</button></div><div class="mg">${'LMMJVSD'.split('').map(c=>`<span class="wd2">${c}</span>`).join('')}${cells}</div><p class="small">El número indica las actividades del día (en verde si están todas hechas). El punto naranja indica que hay anotaciones.</p>`}
-const VER='3.5',VER_FULL='3.5.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
+const VER='3.6',VER_FULL='3.6.0',APK_URL='https://github.com/yoelZuasnabar/agenda-zuma/releases/latest/download/agenda-zuma.apk';
 function renderNote(){$('#syncNote').textContent=(NATIVE?'Agenda ZUMA para Android · versión '+VER_FULL:'Agenda ZUMA · versión '+VER)+' · ZUMA Ingenieros'}
 function ntState(){if(NATIVE){const g=S.nperm==='granted';$('#ntSt').textContent=g?(S.exact==='denied'?'Activadas · alarmas exactas desactivadas':'Activadas · '+(S.nsched||0)+' avisos programados'):'Sin activar';$('#ntBtn').hidden=g;return}let s;if(!('Notification' in window))s='No disponibles en este navegador';else if(Notification.permission==='granted'&&S.cfg.sys)s='Activadas';else if(Notification.permission==='denied')s='Bloqueadas: actívalas en los ajustes del teléfono';else s='Sin activar';$('#ntSt').textContent=s;$('#ntBtn').hidden=Notification&&Notification.permission==='granted'&&S.cfg.sys}
 function setRemSel(sel,v){if(![...sel.options].some(o=>+o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=remLabel(v);sel.append(o)}sel.value=String(v)}
@@ -1279,7 +1286,7 @@ function renderMenu(){const m=S.menu;if(!m)return;
   if(m.confirm)h+=e.rep!=='none'?`<p class="note" style="margin:0 0 10px">Esta actividad se repite.</p><div class="acts"><button type="button" data-act="delOne">${IC.trash}Eliminar solo ${esc(dayLabel(ds,true))}</button><button type="button" class="danger" data-act="delAll">${IC.trash}Eliminar toda la serie</button><button type="button" data-act="back">${IC.left}Volver</button></div>`:`<div class="acts"><button type="button" class="danger" data-act="delAll">${IC.trash}Sí, eliminar</button><button type="button" data-act="back">${IC.left}Volver</button></div>`;
   else h+=`<div class="acts"><button type="button" data-act="done">${IC.check}${done?'Marcar como pendiente':'Marcar como hecha'}</button><a href="${esc(gcalUrl(e,ds))}" target="_blank" rel="noopener" data-gc="${esc(e.id)}">${IC.cal}${e.gcal?'Enviar otra vez a Google Calendar':'Agregar a Google Calendar'}</a><button type="button" data-act="ics">${IC.cal}Descargar .ics (Samsung, Outlook)</button><button type="button" data-act="edit">${IC.edit}Editar</button>${e.rep==='none'?`<button type="button" data-act="mv">${IC.arrow}Pasar al día siguiente</button>`:`<button type="button" data-act="skip">${IC.arrow}Saltar ${esc(dayLabel(ds,true))}</button>`}<button type="button" data-act="dup">${IC.dup}Duplicar</button><button type="button" data-act="copy">${IC.copy}Copiar texto</button><button type="button" class="danger" data-act="del">${IC.trash}Eliminar</button></div>`;
   $('#menuBox').innerHTML=h;fillThumbs($('#menuBox'))}
-function closeOv(el){if(!el)return;el.hidden=true;if(el.id==='acct'&&elRes){const r=elRes;elRes=null;r(null)}if(el.id==='fview'){clearTimeout(fvT);saveFotoMeta()}if(el.id==='menu')S.menu=null;if(el.id==='sheet'){S.edit=null;for(const f of['fTitle','fNotes']){const st=CK[f];if(st.ctl)st.ctl.abort()}if(S.dictF==='fNotes')stopMic()}}
+function closeOv(el){if(!el)return;el.hidden=true;if(el.id==='acct'&&elRes){const r=elRes;elRes=null;r(null)}if(el.id==='fview'){clearTimeout(fvT);saveFotoMeta()}if(el.id==='menu')S.menu=null;if(el.id==='sheet'){S.edit=null;S.pendImg=null;for(const f of['fTitle','fNotes']){const st=CK[f];if(st.ctl)st.ctl.abort()}if(S.dictF==='fNotes')stopMic()}}
 function menuAct(a){const m=S.menu;if(!m||m.type!=='ev')return;const e=S.evs[m.id],menu=$('#menu');if(!e){closeOv(menu);return}const ds=m.ds,b=clone(e);
   if(a==='edit'){closeOv(menu);openForm(e.id);return}
   if(a==='done'){closeOv(menu);toggleDone(e.id,ds);return}
@@ -1321,7 +1328,8 @@ $('#fm').addEventListener('submit',ev=>{ev.preventDefault();
   if(o.until&&o.until<o.date)o.until='';
   if(b&&(b.start!==o.start||b.end!==o.end||b.date!==o.date||b.rep!==o.rep||b.title!==o.title||b.place!==o.place))o.gcal=false;
   if(b&&(b.start!==o.start||b.rem!==o.rem||b.date!==o.date))unfire(id);
-  closeOv($('#sheet'));if(!b)S.day=o.date;put(o);
+  const pend=!b?S.pendImg:null;closeOv($('#sheet'));if(!b)S.day=o.date;put(o);
+  if(pend)addFotos([pend],{ev:id,ds:o.date,time:o.start||fromMin(nowMin()),cap:'Imagen original',silent:true});
   const cf=o.start?conflicts(dayItems(o.date).timed,o.date)[id]:null;
   toast((b?'Cambios guardados':'Actividad agregada')+(cf?' · Ojo: se cruza con «'+cf.title+'»':b&&b.gcal&&!o.gcal?' · Vuelve a enviarla al calendario':''),()=>b?put(b):del(id))});
 $('#qa').addEventListener('submit',ev=>{ev.preventDefault();const i=$('#qaIn'),txt=i.value.trim();if(!txt){openForm(null);return}
@@ -1550,14 +1558,15 @@ function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectUR
 async function compress(file,max,q){const img=await loadImg(file),W0=img.naturalWidth,H0=img.naturalHeight;if(!W0||!H0)throw new Error('size');const k=Math.min(1,(max||1600)/Math.max(W0,H0)),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q||.76));if(!blob)throw new Error('blob');return{blob,w,h}}
-async function addFotos(files,o){o=o||{};if(S.fotoOff){toast('Este navegador no permite guardar fotos.');return}const ds=o.ds||S.day;let ok=0,bad=0,last=null;const unidas={};
-  toast(files.length===1?'Guardando la foto…':'Guardando '+files.length+' fotos…');
+async function addFotos(files,o){o=o||{};if(S.fotoOff){if(!o.silent)toast('Este navegador no permite guardar fotos.');return}const ds=o.ds||S.day;let ok=0,bad=0,last=null;const unidas={};
+  if(!o.silent)toast(files.length===1?'Guardando la foto…':'Guardando '+files.length+' fotos…');
   for(const file of files){try{const{blob,w,h}=await compress(file),lm=new Date(file.lastModified||Date.now());
-    const time=ymd(lm)===ds?pad(lm.getHours())+':'+pad(lm.getMinutes()):fromMin(nowMin());
+    const time=o.time||(ymd(lm)===ds?pad(lm.getHours())+':'+pad(lm.getMinutes()):fromMin(nowMin())),cap=o.cap||'';
     const ev=o.ev||autoEv(ds,time);
-    const f={id:'f'+Date.now().toString(36)+rid(),date:ds,time,cap:'',ev,blob,w,h,created:Date.now()};await fotoPut(f);
-    S.fmeta[f.id]={id:f.id,date:ds,time,cap:'',ev,created:f.created};last=f.id;ok++;if(ev)unidas[ev]=(unidas[ev]||0)+1}catch(e){bad++}}
+    const f={id:'f'+Date.now().toString(36)+rid(),date:ds,time,cap,ev,blob,w,h,created:Date.now()};await fotoPut(f);
+    S.fmeta[f.id]={id:f.id,date:ds,time,cap,ev,created:f.created};last=f.id;ok++;if(ev)unidas[ev]=(unidas[ev]||0)+1}catch(e){bad++}}
   fotoV++;renderFotos(true);renderHead();if(S.view==='day')renderDay();if(S.menu&&S.menu.type==='ev'&&!$('#menu').hidden)renderMenu();if(ok)Nube.subirFotosPend();
+  if(o.silent)return last;
   if(!ok){toast('No se pudo leer la foto. Si tu cámara guarda en HEIC, cámbiala a JPG.');return}
   const ks=Object.keys(unidas),tit=ks.length===1&&S.evs[ks[0]]?S.evs[ks[0]].title:'';
   const msg=(ok===1?'Foto guardada':ok+' fotos guardadas')+(tit?' en «'+tit+'»':ks.length>1?' en '+ks.length+' actividades':o.ev?'':' en la bitácora del día')+(bad?' · '+bad+' no se pudieron leer':'');
@@ -1629,7 +1638,7 @@ async function nativeInit(){document.documentElement.classList.add('native');
   if(p.display!=='granted'&&!S.cfg.nAsked){S.cfg.nAsked=true;saveCfg();try{p=await LN.requestPermissions()}catch(e){}}
   S.nperm=p.display;S.cfg.sys=p.display==='granted';saveCfg();
   try{const x=await LN.checkExactNotificationSetting();S.exact=(x&&(x.exact_alarm||x.exactAlarm))||'granted'}catch(e){S.exact='granted'}
-  scheduleNative();calInit();
+  scheduleNative();calInit();ocrShareInit();
   const t=todayS();if(S.cfg.updChk!==t){S.cfg.updChk=t;saveCfg();setTimeout(()=>checkApkUpdate(false),4000)}}
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 async function checkApkUpdate(manual){try{const r=await fetch('https://api.github.com/repos/yoelZuasnabar/agenda-zuma/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;
@@ -1648,6 +1657,190 @@ function renderApkCard(){const tx=$('#apkTxt'),bt=$('#apkBtns');
 
 
 
+/* ================= AGENDAR DESDE IMAGEN: lector de texto ================= */
+const LM={ene:1,enero:1,feb:2,febrero:2,mar:3,marzo:3,abr:4,abril:4,may:5,mayo:5,jun:6,junio:6,jul:7,julio:7,ago:8,agosto:8,set:9,sep:9,sept:9,setiembre:9,septiembre:9,oct:10,octubre:10,nov:11,noviembre:11,dic:12,diciembre:12};
+const LMRE='enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre|sept|ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic';
+const LDIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const sinT=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const LEV=[[/bautiz|bautism/,'Bautizo','personal'],[/matrimonio|\bboda\b|enlace matrimonial/,'Matrimonio','personal'],[/quincea|\b15 anos\b|\bxv anos\b/,'Quinceañero','personal'],
+ [/cumplean|\bcumple\b/,'Cumpleaños','personal'],[/baby shower/,'Baby shower','personal'],[/primera comuni/,'Primera comunión','personal'],[/\bconfirmacion\b(?!\s+(?:de\s+)?(?:su\s+|tu\s+)?asistencia)/,'Confirmación','personal'],
+ [/graduacion|promocion/,'Graduación','personal'],[/aniversario/,'Aniversario','personal'],[/\bmisa\b/,'Misa','personal'],[/velorio|sepelio|funeral|exequias/,'Sepelio','personal'],
+ [/inaugura/,'Inauguración','trabajo'],[/juramentacion|colegiatura|incorporacion/,'Juramentación','tramite'],[/audiencia/,'Audiencia','tramite'],[/\bcitacion/,'Citación','tramite'],
+ [/entrevista/,'Entrevista','trabajo'],[/examen|evaluacion/,'Examen','estudio'],[/capacitacion/,'Capacitación','estudio'],[/\btaller\b/,'Taller','estudio'],[/seminario/,'Seminario','estudio'],
+ [/conferencia/,'Conferencia','estudio'],[/webinar/,'Webinar','estudio'],[/\bcharla\b/,'Charla','estudio'],[/congreso/,'Congreso','estudio'],[/\bcurso\b/,'Curso','estudio'],
+ [/asamblea/,'Asamblea','reunion'],[/\bjunta\b/,'Junta','reunion'],[/\bsesion\b/,'Sesión','reunion'],[/reunion/,'Reunión','reunion'],[/supervision/,'Supervisión','obra'],
+ [/vaciado/,'Vaciado','obra'],[/inspeccion|\bvisita\b/,'Visita','obra'],[/licitacion|convocatoria|buena pro|presentacion de (?:ofertas|propuestas)/,'Licitación','tramite'],
+ [/vencimiento|\bvence\b|\bpago\b|\bpagar\b/,'Pago','tramite'],[/\bvuelo\b|\bviaje\b|embarque/,'Viaje','viaje'],[/\bpartido\b|campeonato/,'Partido','personal'],
+ [/concierto/,'Concierto','personal'],[/almuerzo/,'Almuerzo','personal'],[/\bcena\b/,'Cena','personal'],[/fiesta|celebracion/,'Fiesta','personal'],[/ceremonia/,'Ceremonia','personal'],
+ [/\bcita\b|consulta medica|control medico/,'Cita','personal']];
+const LUGAR=/\b(av|avenida|jr|jiron|calle|psje|pasaje|prolongacion|mz|urb|urbanizacion|plaza|parque|iglesia|parroquia|capilla|templo|catedral|santuario|local|salon|auditorio|hotel|restaurant|restaurante|club|coliseo|estadio|municipalidad|colegio|universidad|oficina|sede|km|carretera|centro de convenciones|recepciones|campo deportivo|losa)\b/;
+const MINUS=/^(y|e|o|u|a|de|del|la|las|el|los|en|al|mi|tu|su|con|por|para|lo|se|no)$/i;
+function lnLimpia(t){t=String(t||'').replace(/\b([ap])\s?\.\s?m\b\.?/gi,'$1m').replace(/[|_~=«»“”"<>\\{}[\]^`´¨°•●▪■◆►▶✓✔©®™*#]+/g,' ').replace(/[—–]+/g,' ').replace(/-{2,}/g,' ').replace(/\s+/g,' ').trim();
+  const tk=t.split(' '),mala=w=>{const c=w.replace(/[.,;:!]+$/,'');if(/^(am|pm|a\.m|p\.m|hrs?|h)$/i.test(c))return false;return!/[a-záéíóúñü0-9]/i.test(w)||/^[a-záéíóúñü]$/i.test(c)||(/^[a-záéíóúñü]{2}$/i.test(c)&&!MINUS.test(c))||/^\d{1,2}[?!¿¡]+$/.test(w)||/^[a-z][A-Z]$/.test(c)};
+  while(tk.length&&mala(tk[0]))tk.shift();while(tk.length&&mala(tk[tk.length-1]))tk.pop();return tk.join(' ')}
+function lnUtil(t){const ns=t.replace(/\s/g,''),al=(ns.match(/[a-z0-9áéíóúñü]/gi)||[]).length;return ns.length>0&&al/ns.length>=.7&&(/[a-záéíóúñü]{3,}/i.test(t)||/\d/.test(t))}
+const plaus=t=>t.split(' ').filter(w=>/^[a-záéíóúñü]{3,}[.,;:]?$/i.test(w)&&/[aeiouáéíóú]/i.test(w)&&/[^aeiouáéíóú]/i.test(w)).length>=2;
+/* frase que empieza en la palabra clave y termina antes de la fecha, la hora o la puntuación */
+function frasePal(t,re){const s=sinT(t).toLowerCase(),m=s.match(re);if(!m)return'';let i=m.index;while(i>0&&/[a-z]/.test(s[i-1]))i--;let r=t.slice(i);
+  const c=r.search(/\s+(?:el|la|este|esta|para\s+el|a\s+horas|desde)\s+(?=\d|d[ií]a\b|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|las?\b|pr[oó]ximo)|\s+a\s+las?\s|[,;:!?(]|\.(?=\s|$)|\s+\d|\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|hoy|mañana)\b/i);
+  if(c>0)r=r.slice(0,c);return r.split(' ').slice(0,8).join(' ').trim()}
+/* quita fechas, horas y muletillas de una frase de chat */
+function sinDatos(t){return t.replace(new RegExp('\\b(?:el\\s+|este\\s+|para\\s+el\\s+)?(?:(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\\s*)?(?:\\d{1,2}\\s*(?:de\\s+)?(?:'+LMRE+')\\w*(?:\\s+(?:de|del)\\s+\\d{4})?|\\d{1,2}[\\/-]\\d{1,2}(?:[\\/-]\\d{2,4})?)','gi'),' ')
+  .replace(/\b(?:pasado\s+)?mañana\b|\bhoy\b|\b(?:el|este)\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/gi,' ')
+  .replace(/\b(?:a\s+las?|desde\s+las?|a\s+horas|de|las)?\s*\d{1,2}(?:[:h.]\d{2})?\s*(?:am|pm|hrs?|horas)?(?:\s+de\s+la\s+(?:mañana|tarde|noche))?\b/gi,' ')
+  .replace(/^\s*(?:hola|buen[oa]s?\s+(?:d[ií]as|tardes|noches)|ing(?:eniero)?\.?|estimad[oa]s?)[\s,!.]*/i,'').replace(/\s+/g,' ').replace(/^[\s,;:.-]+|[\s,;:.-]+$/g,'').trim()}
+const ABR=/^(av|jr|ca|mz|lt|lote|nro|n|urb|psje|dpto|of|km|sr|sra|ing|dr|dra|prof|sto|sta)$/i;
+function lugarDe(t){const s=' '+sinT(t).toLowerCase()+' ',m=LUGAR.exec(s);if(!m)return'';let r=t.slice(Math.max(0,m.index-1+(m[0].length-m[1].length)));
+  const re=/[.;!?](?=\s|$)/g;let x;while((x=re.exec(r))){const w=(r.slice(0,x.index).match(/(\S+)$/)||[])[1]||'';if(x[0]!=='.'||!ABR.test(w)){r=r.slice(0,x.index);break}}
+  return r.trim().slice(0,110)}
+const capW=w=>w?w[0].toUpperCase()+w.slice(1):w;
+function frase(t){const l=t.replace(/[a-záéíóúñü]/g,'').length,L=t.replace(/[A-ZÁÉÍÓÚÑÜ]/g,'').length;let s=t;if(l>L)s=t.toLowerCase();return capW(s.trim())}
+function nombres(t){return t.split(' ').map((w,i)=>(i&&MINUS.test(w))?w.toLowerCase():w===w.toUpperCase()||w===w.toLowerCase()?capW(w.toLowerCase()):w).join(' ')}
+function ymdL(y,m,d){const dt=new Date(y,m-1,d);return dt.getMonth()===m-1&&dt.getDate()===d?dt.getFullYear()+'-'+pad(m)+'-'+pad(d):''}
+function wdOf(ds){const a=ds.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getDay()}
+/* año más probable para un día/mes sin año: el próximo, y si hay día de la semana, el que coincide */
+function anioL(m,d,wd,hoy){const y0=+hoy.slice(0,4),c=[y0-1,y0,y0+1].map(y=>ymdL(y,m,d)).filter(Boolean);
+  if(wd>=0){const ok=c.filter(x=>wdOf(x)===wd);if(ok.length)return ok.find(x=>x>=addD(hoy,-1))||ok[ok.length-1]}
+  return c.find(x=>x>=addD(hoy,-7))||c[c.length-1]||''}
+function leerTexto(lines,hoy){
+  hoy=hoy||todayS();
+  let L=(lines||[]).map(l=>typeof l==='string'?{t:l}:l).filter(l=>l&&l.t&&!(l.c!=null&&l.c<30));
+  if(L.length&&L.every(l=>l.y!=null))L=L.slice().sort((a,b)=>Math.abs(a.y-b.y)<Math.min(a.h||20,b.h||20)*.5?(a.x||0)-(b.x||0):a.y-b.y);
+  L=L.flatMap(l=>String(l.t).split(/\n/).map(t=>({t:lnLimpia(t),h:l.h||0}))).filter(l=>l.t&&lnUtil(l.t));
+  const F=L.map(l=>' '+sinT(l.t).toLowerCase()+' ').join('\n'),OFF=[];{let p=0;for(const l of L){OFF.push(p);p+=l.t.length+3}}
+  const lineOf=i=>{let k=0;for(let j=0;j<OFF.length;j++)if(OFF[j]<=i)k=j;return k};
+  /* ---- fechas ---- */
+  const fechas=[],add=(ds,i,conf,how)=>{if(ds)fechas.push({ds,i,conf,how})};
+  const wdNear=(i)=>{const w=F.slice(Math.max(0,i-40),i+25).match(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/);return w?LDIAS.indexOf(w[1]):-1};
+  let m,re;
+  re=/(^|[^\d:])(\d{1,2})\s*[\/-]\s*(\d{1,2})(?:\s*[\/-]\s*(\d{2,4}))?(?![\d:])/g;
+  while((m=re.exec(F))){const d=+m[2],mo=+m[3];if(d<1||d>31||mo<1||mo>12)continue;const i=m.index+m[1].length;
+    if(m[4]){const y=m[4].length===2?2000+ +m[4]:+m[4];add(ymdL(y,mo,d),i,3,'num')}else add(anioL(mo,d,wdNear(i),hoy),i,2,'num')}
+  re=new RegExp('(^|[^\\d:.,])(\\d{1,2})(?:\\s*(?:de|del)\\s*|\\s+|\\s*\\n\\s*)('+LMRE+')\\.?(?![a-z])(?:\\s*(?:de|del|,)?\\s*(\\d{4}))?','g');
+  const usados=new Set();
+  while((m=re.exec(F))){const d=+m[2],mo=LM[m[3]];if(d<1||d>31)continue;const i=m.index+m[1].length;usados.add(m.index+m[0].indexOf(m[3],m[1].length+m[2].length));
+    add(m[4]?ymdL(+m[4],mo,d):anioL(mo,d,wdNear(i),hoy),i,3,'dm')}
+  re=new RegExp('\\b('+LMRE+')\\.?\\s+(\\d{1,2})(?![\\d:.,]|\\s*(?:am|pm|a\\.\\s?m|p\\.\\s?m|h\\b|hrs?\\b|horas))(?:\\s*(?:de|del|,)?\\s*(\\d{4}))?','g');
+  while((m=re.exec(F))){const d=+m[2],mo=LM[m[1]];if(d<1||d>31)continue;usados.add(m.index);add(m[3]?ymdL(+m[3],mo,d):anioL(mo,d,wdNear(m.index),hoy),m.index,3,'md')}
+  /* mes suelto (el número quedó en otra línea): el número de día más cercano que no sea hora */
+  re=new RegExp('\\b('+LMRE+')\\b','g');
+  while((m=re.exec(F))){if(usados.has(m.index))continue;if(m[1].length<=4&&!/^(dic|ene|feb|abr|ago|sept?|oct|nov|jun|jul)$/.test(m[1]))continue;
+    const mo=LM[m[1]],a=Math.max(0,m.index-70),zona=F.slice(a,m.index+40),nre=/(^|[^\d:.,\/])(\d{1,2})(?![\d:.,\/]|\s*(?:am|pm|a\.\s?m|p\.\s?m|h\b|hrs?\b|horas))/g;let n,best=null;
+    while((n=nre.exec(zona))){const d=+n[2],pos=a+n.index+n[1].length;if(d<1||d>31)continue;const dist=Math.abs(pos-m.index)+(pos>m.index?15:0);if(!best||dist<best.dist)best={d,dist,pos}}
+    const wd=wdNear(m.index);
+    if(best)add(anioL(mo,best.d,wd,hoy),Math.min(best.pos,m.index),wd>=0?3:2,'mes+num');
+    else if(wd>=0){const y0=+hoy.slice(0,4);for(const y of[y0,y0+1]){let f='';for(let d=1;d<=7;d++){const x=ymdL(y,mo,d);if(x&&wdOf(x)===wd){f=x;break}}if(f&&f>=hoy){add(f,m.index,1,'mes+dia');break}}}}
+  /* día de la semana + número (sin mes) */
+  re=/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+(\d{1,2})(?![\d:.,]|\s*(?:am|pm|h\b|hrs?\b|horas|de\s+(?:la\s+)?(?:manana|tarde|noche)))/g;
+  while((m=re.exec(F))){const wd=LDIAS.indexOf(m[1]),d=+m[2];if(d<1||d>31)continue;let x=hoy;for(let k=0;k<400;k++){const a=x.split('-').map(Number);if(a[2]===d&&wdOf(x)===wd)break;x=addD(x,1)}add(x,m.index,2,'dia+num')}
+  /* relativas */
+  if((m=F.match(/\bpasado\s+manana\b/)))add(addD(hoy,2),m.index,1,'rel');
+  else if((m=/(^|[^a-z])(manana)\b(?!\s*(?:temprano))/.exec(F))&&!/(de|por|en|la)\s+$/.test(F.slice(Math.max(0,m.index-8),m.index+m[1].length)))add(addD(hoy,1),m.index,1,'rel');
+  {const r2=/\bhoy\b/g;while((m=r2.exec(F))){const a=F.lastIndexOf('\n',m.index)+1,b=F.indexOf('\n',m.index);if(F.slice(a,b<0?F.length:b).trim()==='hoy')continue;add(hoy,m.index,1,'rel');break}}
+  if(!fechas.length&&(m=F.match(/\b(?:el|este|proximo)\s+(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/))){const wd=LDIAS.indexOf(m[1]);add(addD(hoy,(wd-wdOf(hoy)+7)%7||7),m.index,1,'rel')}
+  /* elige: mayor confianza, luego la más próxima desde hoy */
+  fechas.sort((a,b)=>b.conf-a.conf||((b.ds>=hoy)-(a.ds>=hoy))||a.ds.localeCompare(b.ds));
+  const fecha=fechas[0]||null;
+  /* ---- horas ---- */
+  const horas=[];
+  re=/(^|[^\d\/.,:-])(?:(a\s+las?|desde\s+las?|de|las)\s+)?(\d{1,2})(?:\s*[:h]\s*(\d{2})|\s*\.\s*(\d{2})(?=\s*(?:a\.?\s?m|p\.?\s?m|hrs?|horas)))?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?\.?|horas)?(?![\d\/:-])/g;
+  while((m=re.exec(F))){const mi=m[4]||m[5],suf=(m[6]||'').replace(/[\s.]/g,''),pre=m[2];if(!mi&&!suf&&!(pre&&/las?$/.test(pre)))continue;
+    let h=+m[3],mm=+(mi||0);if(h>23||mm>59)continue;const i=m.index+m[1].length,cola=F.slice(i,i+m[0].length+28);
+    const per=/de\s+la\s+(tarde|noche)|\bpm\b|p\.\s?m/.test(cola)||suf==='pm'?'pm':/de\s+la\s+manana|\bam\b|a\.\s?m/.test(cola)||suf==='am'?'am':'';
+    if(per==='pm'&&h<12)h+=12;else if(per==='am'&&h===12)h=0;else if(!per&&h>=1&&h<=5)h+=12;
+    horas.push({hm:pad(h)+':'+pad(mm),i,j:m.index+m[0].length,per})}
+  if((m=F.match(/\bmediodia\b/)))horas.push({hm:'12:00',i:m.index,j:m.index+8,per:'pm'});
+  horas.sort((a,b)=>a.i-b.i);
+  let start='',end='';
+  if(horas.length){let k=0;if(fecha){let bd=1e9;horas.forEach((h,j)=>{const d=Math.abs(h.i-fecha.i);if(d<bd){bd=d;k=j}})}
+    start=horas[k].hm;const nx=horas[k+1];
+    if(nx&&/^\s*(?:-|a|al|hasta)\s*(?:las?\s*)?$/.test(F.slice(horas[k].j,nx.i))){let e=nx.hm;if(!nx.per&&+e.slice(0,2)<+start.slice(0,2)&&+e.slice(0,2)+12<24)e=pad(+e.slice(0,2)+12)+e.slice(2);if(e>start)end=e}}
+  /* ---- título ---- */
+  const evOf=t=>LEV.find(x=>x[0].test(' '+sinT(t).toLowerCase()+' '));
+  const fechaRe=new RegExp('\\b('+LMRE+')\\b|\\d{1,2}[:h]\\d{2}|\\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\\b|\\d{6,}');
+  const esDato=t=>fechaRe.test(sinT(t).toLowerCase());
+  let title='',cat='',evI=-1,ev=null;
+  {let best=null;L.forEach((l,i)=>{const e=evOf(l.t);if(!e)return;const sc=(l.h||0)*10-i*(l.h?0:1)-(l.t.split(' ').length>8?200:0);if(best===null||sc>best){best=sc;evI=i;ev=e}})}
+  if(ev){cat=ev[2];const k=L[evI],w=k.t.replace(/^(mi|nuestro|nuestra|gran|la|el)\s+/i,'').split(' ');
+    if(w.length<=3||/^(te|les|los|las)\s+invit/i.test(k.t)){let nm='';
+      for(let j=evI+1;j<Math.min(L.length,evI+4)&&!nm;j++){const t=L[j].t.replace(/^[^A-Za-zÁÉÍÓÚÑ]+/,'').replace(/^([a-záéíóúñ]{1,2}\s+)(?=[A-ZÁÉÍÓÚÑ])/,'').trim(),ws=t.split(' ');
+        if(!t||/\d/.test(t)||esDato(t)||evOf(t)||/invit|celebr|acompa|esperamos|padres|padrinos|confirm/i.test(t)||ws.length>6)continue;
+        if(ws.filter(x=>/^[A-ZÁÉÍÓÚÑ]/.test(x)).length>=Math.ceil(ws.filter(x=>!MINUS.test(x)).length*.6))nm=nombres(t)}
+      title=nm?ev[1]+' de '+nm:w.length<=3?frase(w.join(' ')):frase(frasePal(k.t,ev[0])||ev[1]);
+      if(!nm&&w.length<=1)for(let j=0;j<L.length;j++){if(j===evI)continue;const e2=evOf(L[j].t);if(e2&&e2[1]!==ev[1]){const ph=frasePal(L[j].t,e2[0]);if(ph){title+=': '+ph.toLowerCase();break}}}}
+    else title=frase(frasePal(k.t,ev[0])||k.t)}
+  else if(fecha&&L.length>1&&(()=>{const t=sinDatos(L[lineOf(fecha.i)].t);if(plaus(t)){title=frase(t);return true}return false})()){}
+  else{const c=L.map((l,i)=>({l,i})).filter(o=>!esDato(o.l.t)&&plaus(o.l.t)&&!/@|www|http/i.test(o.l.t));
+    c.sort((a,b)=>(b.l.h||0)-(a.l.h||0)||a.i-b.i);if(c.length)title=frase(c[0].l.t)}
+  title=(title||'Actividad desde imagen').replace(/\s+/g,' ').slice(0,80).replace(/[\s,.;:-]+$/,'');
+  /* ---- lugar ---- */
+  let place='';
+  {const lb=L.find(l=>/^(?:lugar|direcci[oó]n|ubicaci[oó]n|local|sede)\s*[:\-]\s*\S/i.test(l.t));if(lb)place=lb.t.replace(/^[^:\-]*[:\-]\s*/,'')}
+  if(!place&&fecha){const t=L[lineOf(fecha.i)].t;if(t.split(' ').length>8&&LUGAR.test(' '+sinT(t).toLowerCase()+' '))place=lugarDe(t)}
+  const cab=(t,i)=>i<2&&t===t.toUpperCase()&&!/\b(av|jr|calle|psje|iglesia|parroquia|local|salon|hotel)\b/i.test(sinT(t));
+  for(let pas=0;pas<2&&!place;pas++)for(let i=0;i<L.length&&!place;i++){const t=L[i].t,s=' '+sinT(t).toLowerCase()+' ';if(!pas&&cab(t,i))continue;
+    const lab=t.match(/^(?:lugar|direcci[oó]n|ubicaci[oó]n|local|sede)\s*[:\-]\s*(.+)$/i);
+    if(lab)place=lab[1];else if(LUGAR.test(s)&&!/invit|celebr|confirm/.test(s)){if(t.split(' ').length>8)place=lugarDe(t);else if(i!==evI){const r=lugarDe(t),pre=t.slice(0,t.length-r.length).trim();place=r&&pre.split(' ').length<=2&&pre.length<=6&&t.endsWith(r)?r:t}else continue}else continue;
+    if(t.split(' ').length>8&&!lab)break;
+    for(let j=i+1;j<=i+2;j++){const nx=L[j];if(!nx||esDato(nx.t)||evOf(nx.t)||/confirm|esperamos|padres|padrinos|^\W/i.test(nx.t)||!(/^[a-záéíóúñ]/.test(nx.t)||/(\bel|\bla|\bde|\bdel|,)$/i.test(place)))break;place+=' '+nx.t}}
+  place=capW(place).replace(/^(Av|Jr|Ca|Psje|Mz|Urb)\s*[:.,]?\s*/i,(x,a)=>capW(a.toLowerCase())+'. ').replace(/\.(?=[A-Za-zÁÉÍÓÚ])/g,'. ').replace(/\s+/g,' ').trim().slice(0,140);
+  /* ---- teléfono y enlaces ---- */
+  const tel=[];re=/(^|[^\d])(9\d{2})[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)/g;while((m=re.exec(F))){const n=m[2]+' '+m[3]+' '+m[4];if(!tel.some(x=>x.n===n))tel.push({n,conf:/confirm|rsvp|asistencia/.test(F.slice(Math.max(0,m.index-50),m.index))})}
+  const raw=(lines||[]).map(l=>typeof l==='string'?l:l.t).join('\n'),links=[...new Set((raw.match(/https?:\/\/\S+|(?:[\w-]+\.)?(?:zoom\.us|meet\.google\.com|teams\.microsoft\.com)\/\S*/gi)||[]).map(x=>x.replace(/[).,;]+$/,'')))].slice(0,3);
+  if(!place&&links.some(x=>/zoom/i.test(x)))place='Virtual (Zoom)';else if(!place&&links.some(x=>/meet\.google/i.test(x)))place='Virtual (Google Meet)';
+  const notes=[...tel.map(x=>(x.conf?'Confirmar asistencia: ':'Teléfono: ')+x.n),...links,'Agendado desde una imagen: revisa que la fecha y la hora estén bien.'].join('\n');
+  if(!cat)cat=guessCat(title+' '+F);
+  return{title,date:fecha?fecha.ds:'',start,end,place,notes,cat,conf:fecha?fecha.conf:0,how:fecha?fecha.how:'',fechas:fechas.map(f=>f.ds),lines:L.map(l=>l.t)}}
+
+/* ================= AGENDAR DESDE IMAGEN: lectura y guardado ================= */
+const OCR_CDN={js:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',worker:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+  core:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',lang:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int'};
+let tessP=null,agBusy=false;
+function loadTess(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(tessP)return tessP;
+  tessP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=OCR_CDN.js;sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('ocr'));sc.onerror=()=>{tessP=null;rej(new Error('red'))};document.head.append(sc)});return tessP}
+async function ocrWeb(blob){const T=await loadTess(),w=await T.createWorker('spa',1,{workerPath:OCR_CDN.worker,corePath:OCR_CDN.core,langPath:OCR_CDN.lang,gzip:true});
+  try{const r=await w.recognize(blob,{},{blocks:true}),out=[];for(const b of r.data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])out.push({t:l.text,x:l.bbox.x0,y:l.bbox.y0,h:l.bbox.y1-l.bbox.y0,c:l.confidence});return out}
+  finally{w.terminate()}}
+/* segunda lectura: más grande, en grises y con más contraste (ayuda con letras finas o fondos decorados) */
+async function prepOCR(blob){const img=await loadImg(blob),k=Math.min(2.2,Math.max(1,1800/img.naturalWidth)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const d=g.getImageData(0,0,w,h),a=d.data;let lo=255,hi=0;
+  for(let i=0;i<a.length;i+=4){const y=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=y;if(y<lo)lo=y;if(y>hi)hi=y}const sc=255/Math.max(1,hi-lo);
+  for(let i=0;i<a.length;i+=4){const y=Math.max(0,Math.min(255,(a[i]-lo)*sc));a[i]=a[i+1]=a[i+2]=y}g.putImageData(d,0,0);
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
+function mezcla(a,b){const p=b.conf>a.conf?b:a,q=p===a?b:a,r=Object.assign({},p);for(const k of['start','end','place'])if(!r[k]&&q[k])r[k]=q[k];
+  if(!r.date&&q.date){r.date=q.date;r.conf=q.conf}if(/^Actividad desde imagen$/.test(r.title)&&q.title)r.title=q.title;
+  const n=new Set((r.notes||'').split('\n'));for(const l of(q.notes||'').split('\n'))if(l&&!n.has(l)&&/^(Confirmar|Teléfono|http)/.test(l))r.notes=l+'\n'+r.notes;return r}
+async function leerImagen(blob){const Z=PL('ZumaOcr');
+  if(Z){const d=await blobDataURL(blob),o=await Z.recognize({data:d.slice(d.indexOf(',')+1)});return leerTexto(o.lines&&o.lines.length?o.lines:String(o.text||'').split('\n'))}
+  if(navigator.onLine===false)throw new Error('sinred');
+  const a=leerTexto(await ocrWeb(blob));if(a.conf>=3&&a.start&&a.place)return a;
+  $('#agSub').textContent='Leyendo otra vez con más detalle…';return mezcla(a,leerTexto(await ocrWeb(await prepOCR(blob))))}
+function agUI(on){const l=$('#agImg');if(!l)return;l.classList.toggle('busy',on);$('#agSub').textContent=on?'Leyendo la imagen… puede tardar unos segundos':'Invitaciones, citaciones, oficios o mensajes: leo la fecha y la hora'}
+async function agendarImagen(file){if(agBusy){toast('Espera: todavía estoy leyendo la imagen anterior');return}agBusy=true;agUI(true);toast('Leyendo la imagen…',null,'',30000);
+  try{const{blob}=await compress(file,2000,.9);const r=await leerImagen(blob);agGuardar(r,blob)}
+  catch(e){const m=String((e&&e.message)||e);toast(m==='sinred'||m==='red'?'Sin internet no puedo leer imágenes en el navegador. En la app Android funciona sin internet.':'No pude leer la imagen. Prueba con una captura o una foto más nítida y derecha.',null,'',6500)}
+  finally{agBusy=false;agUI(false)}}
+function agendarTexto(txt){const r=leerTexto(String(txt||'').split(/\r?\n/));r.notes=r.notes.replace('Agendado desde una imagen','Agendado desde un mensaje');agGuardar(r,null)}
+function agGuardar(r,blob){const fx=autoFix(r.title),title=fx.t||r.title;
+  const base={title,date:r.date||S.day,start:r.start,end:r.start?r.end:'',cat:r.cat,prio:'normal',proj:'',place:r.place,notes:r.notes,rep:'none',until:'',sub:[]};
+  const seguro=r.date&&(r.conf>=2||(r.conf>=1&&r.start));
+  if(S.view!=='day'){S.view='day';render()}
+  if(!seguro){S.pendImg=blob;openForm(null,base);S.pendImg=blob;toast(r.date?'Revisa la fecha y la hora, y guarda':'No encontré la fecha: complétala y guarda',null,'',6000);return}
+  const dup=Object.values(S.evs).find(x=>x.date===base.date&&x.start===base.start&&sinT(x.title).toLowerCase()===sinT(base.title).toLowerCase());
+  if(dup){S.day=dup.date;render();openMenu(dup.id);toast('Esta actividad ya estaba en tu agenda');return}
+  const e={id:newId(),...base,rem:base.start?S.cfg.rem:-1,done:{},skip:{},sd:{},created:Date.now()};
+  S.day=e.date;put(e);render();openMenu(e.id);
+  const deshacer=()=>{del(e.id);for(const f of fotosEv(e.id,e.date)){fotoDel(f.id).catch(()=>{});Nube.fotoBorrada(f.id);delete S.fmeta[f.id]}fotoV++;renderFotos(true);closeOv($('#menu'))};
+  const msg='Agendado: '+dayLabel(e.date,true)+(e.start?' a las '+e.start:'')+' · revisa y edita si hace falta';
+  if(blob)addFotos([blob],{ev:e.id,ds:e.date,time:e.start||fromMin(nowMin()),cap:'Imagen original',silent:true}).then(()=>{if(S.menu&&S.menu.id===e.id&&!$('#menu').hidden)renderMenu()});
+  toast(msg,deshacer,'Deshacer',9000)}
+$('#agIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)agendarImagen(f)});
+document.addEventListener('paste',ev=>{const tg=ev.target,tn=(tg&&tg.tagName||'').toLowerCase();if(tn==='input'||tn==='textarea'||(tg&&tg.isContentEditable))return;
+  const it=[...((ev.clipboardData&&ev.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));if(!it)return;const f=it.getAsFile();if(f){ev.preventDefault();agendarImagen(f)}});
+/* Android: imágenes y textos que llegan con «Compartir › Agenda ZUMA» */
+async function ocrShareInit(){const Z=PL('ZumaOcr');if(!Z)return;
+  const tomar=async()=>{try{const r=await Z.shared();if(r&&r.data)agendarImagen(dataBlob('data:'+(r.mime||'image/jpeg')+';base64,'+r.data));else if(r&&r.text)agendarTexto(r.text)}catch(e){}};
+  try{await Z.addListener('shared',tomar)}catch(e){}tomar()}
 /* ================= APARIENCIA ================= */
 const TEMAS={auto:['Automático','#0d3c3a'],petroleo:['Petróleo','#071d1c'],negro:['Negro','#000000'],grafito:['Grafito','#14171b'],claro:['Claro','#0d3c3a'],arena:['Arena','#2e2a24']};
 if(S.cfg.tema==='azul'){S.cfg.tema='petroleo';saveCfg()}
