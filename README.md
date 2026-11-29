@@ -34,3 +34,5 @@ Cada cambio en `main` compila la app Android con GitHub Actions (`.github/workfl
 Desde la versión 3.2, la app Android puede guardar las actividades con hora en el calendario del teléfono (Google o Samsung) y mantenerlas al día: si cambias o borras una actividad, también cambia en el calendario. Se activa en Ajustes › Calendario del teléfono. El código nativo está en `android-src/`.
 
 La firma usa dos secretos del repositorio (Settings › Secrets and variables › Actions): `ANDROID_KEYSTORE_B64` (el archivo de firma en base64) y `ANDROID_KEYSTORE_PASS` (su contraseña). Guarda ese archivo y la contraseña en un lugar seguro: sin ellos no se pueden publicar actualizaciones de la misma app.
+
+Desde la versión 3.5, cada foto queda unida a su actividad: si la tomas desde la actividad se guarda ahí, y si la subes en la bitácora se une sola a la actividad que estaba en curso a esa hora (se puede cambiar en el visor). El parte diario en PDF muestra las fotos agrupadas por actividad. La app usa su propia identidad en verde petróleo y coral para no confundirse con Gastos ZUMA.

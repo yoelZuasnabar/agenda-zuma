@@ -3,7 +3,7 @@
   "appName": "Agenda ZUMA",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#1b2531"
+    "backgroundColor": "#0E4442"
   },
   "plugins": {
     "SystemBars": {
@@ -11,7 +11,7 @@
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_zuma",
-      "iconColor": "#E3A72F"
+      "iconColor": "#FF7A59"
     }
   }
 }
