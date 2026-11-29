@@ -15,6 +15,11 @@ for dep in ('androidx.biometric:biometric:1.1.0', 'com.google.mlkit:text-recogni
         s, n = re.subn(r'\ndependencies \{\n', '\ndependencies {\n    implementation "' + dep + '"\n', s, count=1)
         if n != 1:
             raise SystemExit('No encontré el bloque dependencies de app/build.gradle')
+# solo procesadores de teléfonos (ARM): evita ~23 MB de librerías x86 de ML Kit
+if 'abiFilters' not in s:
+    s, n = re.subn(r'(defaultConfig \{\n)', r"\1        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }\n", s, count=1)
+    if n != 1:
+        raise SystemExit('No encontré defaultConfig en app/build.gradle')
 open(g, 'w').write(s)
 
 m = 'android/app/src/main/AndroidManifest.xml'
